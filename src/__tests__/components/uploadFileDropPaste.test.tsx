@@ -15,7 +15,9 @@ const image = () => makeFile("logo.png", "image/png");
 const pdf = () => makeFile("terms.pdf", "application/pdf");
 
 // What a browser hands a drag carrying files from the desktop: the "Files" type and the files.
-const fileTransfer = (files: File[]) => ({ dataTransfer: { types: ["Files"], files, dropEffect: "none" } });
+// dropEffect starts at "move", a value the handler never writes, so a test reading "copy" or "none"
+// afterwards proves the handler set it.
+const fileTransfer = (files: File[]) => ({ dataTransfer: { types: ["Files"], files, dropEffect: "move" } });
 
 let createObjectURL: jest.Mock;
 
