@@ -532,6 +532,11 @@ export interface UploadFileProps {
   removeLabel?: string;
   /** Over the preview. Defaults to "Image Preview". */
   previewLabel?: string;
+  /**
+   * Beside the choose button, saying an image can be dropped on the field. Hidden on touch screens,
+   * where nothing can be dropped. Defaults to "or drop an image here". Not drawn with `renderTrigger`.
+   */
+  dropHint?: string;
   error?: string;
   onSelect: (e: File | string) => void;
   formMessage?: string;
@@ -554,7 +559,8 @@ export interface UploadFileProps {
    * With a trigger, `onSelect` fires only when a file is picked and always with a `File`: `value`
    * is not echoed back on mount or on change, and the hidden input is cleared after each pick so
    * the same file can be picked again. `label` names the hidden input only; `className`,
-   * `hideLabels`, `selectLabel`, `removeLabel`, `previewLabel`, `error` and `formMessage` are not drawn. Left off, UploadFile
+   * `hideLabels`, `selectLabel`, `removeLabel`, `previewLabel`, `dropHint`, `error` and `formMessage` are not drawn, and a
+   * dropped or pasted file is not taken. Left off, UploadFile
    * renders and behaves exactly as it does without the prop.
    */
   renderTrigger?: (trigger: UploadFileTriggerProps) => React.ReactNode;

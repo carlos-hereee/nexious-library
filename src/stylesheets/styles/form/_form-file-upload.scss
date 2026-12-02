@@ -14,3 +14,23 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+// An image dragged over the field (2026-11 item 326). The same ring keyboard focus draws, so the
+// zone reads as "this is where it lands" in every theme without a new color.
+.field-upload-dragging {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.field-upload-drop-hint {
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+
+// A phone or tablet cannot drop a file on a page, so the hint would advertise an action that is
+// not there (rule 23). Paste still works on every device.
+@media (hover: none) and (pointer: coarse) {
+  .field-upload-drop-hint {
+    display: none;
+  }
+}

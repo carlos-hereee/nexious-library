@@ -158,8 +158,13 @@ describe("library buttons render the nxs-btn family beside their legacy classes"
       <UploadFile input={{ name: "logo" }} label="Logo" value="/logo.png" onSelect={noop} selectLabel="Pick" />
     );
     expect(screen.getByRole("button", { name: "Pick" })).toHaveClass("nxs-btn-secondary", "btn-main");
-    expect(screen.getByRole("button", { name: "Remove File" })).toHaveClass("nxs-btn-danger", "btn-main", "btn-cancel");
-    expect(screen.getByRole("button", { name: "x" })).toHaveClass(
+    // The small x on the preview is named by the remove words too (2026-11 item 326), so the two
+    // removers are told apart by their visible text.
+    const [removeButton, previewRemove] = screen.getAllByRole("button", { name: "Remove File" });
+    expect(removeButton).toHaveTextContent("Remove File");
+    expect(removeButton).toHaveClass("nxs-btn-danger", "btn-main", "btn-cancel");
+    expect(previewRemove).toHaveTextContent("x");
+    expect(previewRemove).toHaveClass(
       "nxs-btn-danger",
       "nxs-btn-small",
       "btn-cancel",

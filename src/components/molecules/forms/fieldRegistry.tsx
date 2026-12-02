@@ -155,6 +155,7 @@ const renderFile: FieldRenderer = (props) => {
         selectLabel={fieldWords?.selectFile}
         removeLabel={fieldWords?.removeFile}
         previewLabel={fieldWords?.imagePreview}
+        dropHint={fieldWords?.dropHint}
         isRequired={props.isRequired}
         onSelect={handleChange}
       />

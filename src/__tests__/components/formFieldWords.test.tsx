@@ -46,7 +46,8 @@ describe("Form fieldWords", () => {
   it("reaches the top level picker, a group's picker and the switcher", () => {
     render(<Form {...formProps(WORDS)} />);
     expect(screen.getAllByRole("button", { name: "Elegir archivo" })).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Quitar archivo" })).toBeInTheDocument();
+    // The remove button and the preview's x share the words (2026-11 item 326).
+    expect(screen.getAllByRole("button", { name: "Quitar archivo" })).toHaveLength(2);
     expect(screen.getAllByText("Vista previa")).toHaveLength(2);
     expect(screen.getByText("1 de 20")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Elemento 1 de 1, vacío" })).toBeInTheDocument();
@@ -64,7 +65,7 @@ describe("Form fieldWords", () => {
   it("keeps every English word when none are passed", () => {
     render(<Form {...formProps()} />);
     expect(screen.getAllByRole("button", { name: "Choose a file" })).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Remove File" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Remove File" })).toHaveLength(2);
     expect(screen.getAllByText("Image Preview")).toHaveLength(2);
     expect(screen.getByText("1 of 20")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Entry 1 of 1, empty" })).toBeInTheDocument();

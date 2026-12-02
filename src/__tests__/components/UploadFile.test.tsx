@@ -66,7 +66,8 @@ describe("UploadFile without renderTrigger keeps its default render and behavior
     expect(container.querySelector(".field-upload")).toBeInTheDocument();
     expect(container.querySelector("label")).toHaveTextContent("Logo");
     expect(screen.getByRole("button", { name: "Pick" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Remove File" })).toBeInTheDocument();
+    // The remove button beside the picker and the small x on the preview share one name (2026-11 item 326).
+    expect(screen.getAllByRole("button", { name: "Remove File" })).toHaveLength(2);
     expect(container.querySelector(".preview-hero-container")).toHaveTextContent("Image Preview");
     expect(fileInputOf(container)).toHaveAttribute("name", "logo");
     expect(onSelect).toHaveBeenCalledWith("/logo.png");
@@ -84,13 +85,14 @@ describe("UploadFile without renderTrigger keeps its default render and behavior
     pickFile(fileInputOf(container), image);
     expect(onSelect).toHaveBeenLastCalledWith(image);
     expect(createObjectURL).toHaveBeenCalledWith(image);
-    expect(screen.getByRole("button", { name: "Remove File" })).toBeInTheDocument();
+    // The remove button beside the picker and the small x on the preview share one name (2026-11 item 326).
+    expect(screen.getAllByRole("button", { name: "Remove File" })).toHaveLength(2);
   });
 
   it("removes the file with an empty string", () => {
     const onSelect = jest.fn();
     render(<UploadFile input={{ name: "logo" }} label="Logo" value="/logo.png" onSelect={onSelect} />);
-    fireEvent.click(screen.getByRole("button", { name: "Remove File" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove File" })[0]);
     expect(onSelect).toHaveBeenLastCalledWith("");
     expect(screen.queryByRole("button", { name: "Remove File" })).not.toBeInTheDocument();
   });

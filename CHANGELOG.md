@@ -9,6 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Image picker takes a drop or a paste (2026-11 item 326 Phase 2)
+
+#### Added
+
+- **`UploadFile` takes an image dropped on it or pasted into it** in its default render, through
+  the same path as a picked file: it previews and reaches `onSelect`. Only the first image of a drop
+  or a paste is taken; a non image is ignored with no message, the way the picker refuses it. A
+  drag of files outlines the field with the focus ring (`.field-upload-dragging`) and stays steady
+  while crossing its buttons.
+- **`UploadFileProps.dropHint`** (default "or drop an image here") and **`FormFieldWords.dropHint`**,
+  which fills it in a Form's file field. The hint is hidden on touch screens, where nothing can be
+  dropped.
+
+#### Changed
+
+- A disabled `UploadFile` takes no drop or paste, and still cancels a file drop so the browser does
+  not open the file in place of the page. A text paste, or a drag that carries no files, is left
+  alone. `renderTrigger` mode takes neither and draws no hint, exactly as before.
+- Every consumer's default `UploadFile` shows the English drop hint on its next install until it
+  passes `dropHint` (or `fieldWords.dropHint` through Form).
+
+#### Accessibility
+
+- The small x on the preview is named by `removeLabel` instead of announcing its glyph, so it reads
+  the same as the remove button beside the picker.
+- The preview image's alt is the field label instead of the field name followed by "image value".
+- In `renderTrigger` mode the hidden input's fallback name reads `selectLabel` instead of the English
+  constant, so a localized consumer's input is named in its language.
+
 ### Required markers on Form fields (2026-11 item 326 Phase 1)
 
 #### Added
