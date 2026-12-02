@@ -14,7 +14,7 @@ import Select from "./Select";
  * just stops being used for a closed one.
  */
 const FieldDay: React.FC<FieldDayProps> = (props) => {
-  const { value, onChange, name, error, isDisabled, dayLabels, placeholder } = props;
+  const { value, onChange, name, error, isDisabled, dayLabels, placeholder, isRequired } = props;
 
   // cal.week is static English JSON, so a localized consumer needs a way in. Defaulting to
   // cal.week keeps every existing caller unchanged. The VALUE stays the English day name even
@@ -33,6 +33,7 @@ const FieldDay: React.FC<FieldDayProps> = (props) => {
       placeholder={placeholder}
       error={error}
       isDisabled={isDisabled}
+      isRequired={isRequired}
       // The FieldShell above owns the label and the error node; see SelectProp.inShell.
       inShell
       className="highlight"

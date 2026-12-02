@@ -15,7 +15,7 @@ const PASSWORD_TOGGLE_CLASS = buildNxsButtonClass({
 
 const AuthField = (props: AuthFieldProp) => {
   const { value, onChange, name, placeholder, formMessage, labels, error } = props;
-  const { hideLabels, isDisabled } = props;
+  const { hideLabels, isDisabled, isRequired } = props;
   const { seePassword, togglePassword } = useSeePassword();
 
   const placeholders = placeholder || initPlaceholders[name];
@@ -32,6 +32,7 @@ const AuthField = (props: AuthFieldProp) => {
           placeholder={placeholders}
           className="highlight password"
           error={error}
+          isRequired={isRequired}
         />
         <IconButton
           icon={{ icon: seePassword[name] ? "eyeSlash" : "eye" }}

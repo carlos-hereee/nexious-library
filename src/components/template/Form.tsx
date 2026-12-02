@@ -423,6 +423,9 @@ const Form: React.FC<FormProps> = (props: FormProps) => {
             dataList={dataList}
             label={field.label}
             addon={fieldAddons?.[field.name]}
+            // The same schema.required list the submit validates against, so the marker a reader
+            // sees before submitting and the check that runs on submit cannot disagree.
+            isRequired={Boolean(schema?.required?.includes(field.name))}
             fieldWords={fieldWords}
             formError={formErrors[field.fieldId]}
             formMessage={formMessage[field.name]}

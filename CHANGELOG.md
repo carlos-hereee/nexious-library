@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Required markers on Form fields (2026-11 item 326 Phase 1)
+
+#### Added
+
+- **A field named in `schema.required` shows a required marker before any submit.** Its label
+  draws a red asterisk (`.label-required`, colored `--danger-text`) followed by a visually hidden
+  word, and its control carries `aria-required="true"`. Optional fields render exactly the markup
+  they rendered before.
+- **`FormFieldWords.required`** (default "required") is the word a screen reader hears in place of
+  the asterisk, so a consumer passing `fieldWords` translates it with the rest of Form's words.
+- `isRequired` on `FormFieldProps`, `LabelProps`, `FieldShellProps`, `InputProps`,
+  `NumberInputProps`, `InputCheckBoxProps`, `SelectProp`, `FieldTimeProps`, `FieldDayProps`,
+  `AuthFieldProp` and `UploadFileProps`, plus `requiredLabel` on `LabelProps`, `FieldShellProps`,
+  `InputCheckBoxProps` and `UploadFileProps`, for consumers that render these controls directly.
+- `Button` passes an `aria-labelledby` prop through to its element.
+
+#### Accessibility
+
+- `aria-required` is set only where the role allows it: native inputs, textareas, selects and the
+  checkbox. The date trigger and the DataList render buttons, so they rely on the hidden word in
+  the label, which every required field carries.
+- No native `required` attribute is added, so the browser never shows its own tooltip or blocks
+  the submit ahead of Form's validation, which still draws its error on a failed submit.
+- A required file field's choose button is named by its own words followed by the field label
+  ("Choose a file Logo required"), because the label points at the hidden input a keyboard never
+  reaches.
+- A repeating group's fields never show the marker, even when their name is in `schema.required`.
+
+#### Changed
+
+- **Every consumer form with `schema.required` shows the marker on its next install,** with the
+  English word "required" for screen readers until the consumer passes `fieldWords.required`.
+
 ### Footer credit row (2026-11 item 431 Phase 2)
 
 #### Added

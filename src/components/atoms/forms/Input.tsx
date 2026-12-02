@@ -6,7 +6,7 @@ import { useFieldDomId } from "@nxs-utils/hooks/useFieldDomId";
 // (e.g. for autofocus on mount, or programmatic focus from a parent component).
 const Input = React.forwardRef<HTMLInputElement, InputProps>((props, ref) => {
   const { value, onChange, onBlur, onKeyDown, name, className, isDisabled, placeholder, type, error } = props;
-  const { autoComplete = "on" } = props;
+  const { autoComplete = "on", isRequired } = props;
   const domId = useFieldDomId(name);
   return (
     <input
@@ -27,6 +27,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>((props, ref) => {
       // readers announce the validation message; only set when an error is actually present.
       aria-invalid={error ? true : undefined}
       aria-describedby={error ? `${domId}-error` : undefined}
+      // aria-required, never the native required attribute: Form renders no noValidate, so a native
+      // required would raise the browser's own tooltip and block the submit before the library's
+      // validation and its focus on the error ever run (owner AFK decision on 2026-11 item 326).
+      aria-required={isRequired || undefined}
       ref={ref}
       // give labels a reason to be there give inputs id
       id={domId}

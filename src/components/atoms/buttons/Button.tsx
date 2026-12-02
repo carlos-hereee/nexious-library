@@ -43,6 +43,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => 
       style={style}
       onClick={() => onClick && onClick()}
       aria-label={ariaLabel}
+      aria-labelledby={props["aria-labelledby"]}
       disabled={disabled}
       draggable={draggable}
       ref={ref}

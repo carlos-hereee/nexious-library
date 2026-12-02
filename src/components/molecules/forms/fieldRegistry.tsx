@@ -30,8 +30,17 @@ export type FieldRenderer = (props: FormFieldProps) => React.JSX.Element;
  * `children` stays with the renderer, since the control is the one thing that differs.
  */
 export const buildFieldShellProps = (props: FormFieldProps): Omit<FieldShellProps, "children"> => {
-  const { name, label, hideLabels, formError, formMessage, addon } = props;
-  return { name, label, hideLabel: hideLabels, error: formError, message: formMessage, addon };
+  const { name, label, hideLabels, formError, formMessage, addon, isRequired, fieldWords } = props;
+  return {
+    name,
+    label,
+    hideLabel: hideLabels,
+    error: formError,
+    message: formMessage,
+    addon,
+    isRequired,
+    requiredLabel: fieldWords?.required,
+  };
 };
 
 const renderNumber: FieldRenderer = (props) => {
@@ -45,12 +54,15 @@ const renderNumber: FieldRenderer = (props) => {
         isDisabled={disableForm}
         error={formError}
         hideLabel
+        isRequired={props.isRequired}
         schema={countSchema?.filter((count) => count.name === name)[0]}
       />
     </FieldShell>
   );
 };
 
+// No aria-required here or on the date trigger: both render buttons, where the attribute is not
+// allowed (axe aria-allowed-attr). The required word inside the shell's label is their only cue.
 const renderDatalist: FieldRenderer = (props) => {
   const { name, dataList, value, handleChange, disableForm } = props;
   return (
@@ -81,6 +93,7 @@ const renderSelect: FieldRenderer = (props) => {
         clearSelection={clearSelection && clearSelection[name]}
         error={formError}
         isDisabled={disableForm}
+        isRequired={props.isRequired}
       />
     </FieldShell>
   );
@@ -91,7 +104,15 @@ const renderTextArea: FieldRenderer = (props) => {
   return (
     <FieldShell {...buildFieldShellProps(props)}>
       <TextArea
-        input={{ name, value: value as string, placeholder, label, onChange: handleChange, isDisabled: disableForm }}
+        input={{
+          name,
+          value: value as string,
+          placeholder,
+          label,
+          onChange: handleChange,
+          isDisabled: disableForm,
+          isRequired: props.isRequired,
+        }}
         hideLabels
         error={formError}
       />
@@ -105,6 +126,7 @@ const renderTextArea: FieldRenderer = (props) => {
 // without one, which is exactly the drift the shell exists to prevent.
 const renderCheckbox: FieldRenderer = (props) => {
   const { name, value, handleCheckbox, formMessage, formError, label, disableForm, populateLink } = props;
+  const { isRequired, fieldWords } = props;
   return (
     <InputCheckbox
       name={name}
@@ -115,6 +137,8 @@ const renderCheckbox: FieldRenderer = (props) => {
       label={label}
       isDisabled={disableForm}
       populateLink={populateLink}
+      isRequired={isRequired}
+      requiredLabel={fieldWords?.required}
     />
   );
 };
@@ -131,6 +155,7 @@ const renderFile: FieldRenderer = (props) => {
         selectLabel={fieldWords?.selectFile}
         removeLabel={fieldWords?.removeFile}
         previewLabel={fieldWords?.imagePreview}
+        isRequired={props.isRequired}
         onSelect={handleChange}
       />
     </FieldShell>
@@ -147,6 +172,7 @@ const renderPrice: FieldRenderer = (props) => {
         label={label}
         hideLabel
         type={type}
+        isRequired={props.isRequired}
         onChange={handleChange}
       />
     </FieldShell>
@@ -173,6 +199,7 @@ const renderTime: FieldRenderer = (props) => {
         isDisabled={disableForm}
         error={formError}
         list={dataList && dataList[name]}
+        isRequired={props.isRequired}
       />
     </FieldShell>
   );
@@ -188,6 +215,7 @@ const renderDay: FieldRenderer = (props) => {
         onChange={handleChange}
         isDisabled={disableForm}
         error={formError}
+        isRequired={props.isRequired}
       />
     </FieldShell>
   );
@@ -205,6 +233,7 @@ const renderText: FieldRenderer = (props) => {
         placeholder={placeholder}
         isDisabled={disableForm}
         error={formError}
+        isRequired={props.isRequired}
       />
     </FieldShell>
   );

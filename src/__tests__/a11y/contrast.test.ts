@@ -363,6 +363,12 @@ describe.each(allThemes)("WCAG contrast: %s theme", (theme) => {
     // from walking that fix back.
     assertContrast(theme, "--danger-text", "--bg", BODY_TEXT_AA, "1.4.3");
   });
+
+  it.each(surfaces)("--danger-text stays AA on %s, where the required marker renders", (surface) => {
+    // .label-required (2026-11 item 326) draws the asterisk beside a label, and labels sit on the
+    // page and on cards alike. The asterisk is aria-hidden, but sighted readers still need to see it.
+    assertContrast(theme, "--danger-text", surface, BODY_TEXT_AA, "1.4.3");
+  });
 });
 
 // The hierarchy, not just the floor. Two quiet-text tokens that measure the same are one token

@@ -59,6 +59,10 @@ const FormField = (props: FormFieldProps) => {
             {...props}
             {...p}
             addon={undefined}
+            // Cleared like addon. Required validation never reads a card's live value: it checks the
+            // copy seeded into Form's top level values, which typing into a card does not update, so
+            // a slot marker would promise a check that cannot be met (2026-11 item 326).
+            isRequired={undefined}
             handleChange={(e) => handleChange && handleChange(e, p.fieldId)}
           />
         ))}

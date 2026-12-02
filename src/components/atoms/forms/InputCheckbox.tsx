@@ -5,8 +5,12 @@ import { uniqueId } from "@nxs-utils/data/uniqueId";
 import { useFieldDomId } from "@nxs-utils/hooks/useFieldDomId";
 import Label from "./Label";
 
+// The English word, used where a consumer passes none of its own (FormFieldWords.required).
+const REQUIRED_LABEL = "required";
+
 const InputCheckbox = (props: InputCheckBoxProps) => {
   const { value, onChange, name, className, hideLabel, label, error, formMessage, isDisabled, populateLink } = props;
+  const { isRequired, requiredLabel = REQUIRED_LABEL } = props;
   const domId = useFieldDomId(name);
 
   return (
@@ -25,6 +29,7 @@ const InputCheckbox = (props: InputCheckBoxProps) => {
           onChange={onChange}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${domId}-error` : undefined}
+          aria-required={isRequired || undefined}
           // give lavels a reason to be there give inputs id
           id={domId}
         />
@@ -35,10 +40,20 @@ const InputCheckbox = (props: InputCheckBoxProps) => {
               {getLinks(populateLink, label).map((link) => (
                 <Hyperlink data={link.data} isLink={link.isLink} link={link.link} key={uniqueId()} />
               ))}
+              {/* The same marker Label draws, repeated here because this branch draws its own label
+                  of links (the agreement checkbox) and Label cannot hold them. */}
+              {isRequired && (
+                <>
+                  <span className="label-required" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="sr-only"> {requiredLabel}</span>
+                </>
+              )}
             </label>
           ) : (
             // error is rendered once above (with the describedby id); not repeated on the Label.
-            <Label name={name} label={label} message={formMessage} />
+            <Label name={name} label={label} message={formMessage} isRequired={isRequired} requiredLabel={requiredLabel} />
           ))}
       </div>
       {/* After the control, matching every other field. role="alert" announces it, and the id is

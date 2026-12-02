@@ -62,6 +62,10 @@ export interface ButtonProps {
   // directly on <Button>. Without this field, TypeScript would reject it and the
   // attribute would be silently dropped at runtime since Button doesn't spread props.
   "aria-label"?: string;
+  // Names the button from other elements by id, for a control whose meaning needs the words of a
+  // label it does not own (the file picker's button names itself and then the field's label).
+  // When set it wins over aria-label in the accessible name computation.
+  "aria-labelledby"?: string;
   toggleLabel?: string;
   label?: string;
   activeTheme?: string;

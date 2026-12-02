@@ -235,6 +235,25 @@ describe("axe accessibility (no violations on isolated renders)", () => {
     expect(normalizeGeneratedIds(dark.firstElementChild?.innerHTML)).toBe(normalizeGeneratedIds(light.innerHTML));
   });
 
+  // Every type again, marked required (2026-11 item 326). This is the case that catches
+  // aria-required landing on a role that does not allow it: the date trigger and DataList render
+  // buttons, and axe's aria-allowed-attr fails the moment either carries the attribute. "file" and
+  // "checkbox" join here because both draw their own required wiring (the choose button named
+  // through aria-labelledby, and the checkbox's own label).
+  const requiredFieldTypes = [...fieldTypes, "file", "checkbox"];
+
+  it.each(requiredFieldTypes)("Field type %s marked required has no violations", async (type) => {
+    expect(await check(<Field {...fieldProps(type, false)} formError={undefined} isRequired />)).toHaveNoViolations();
+  });
+
+  it.each(requiredFieldTypes)("Field type %s marked required with a HIDDEN label has no violations", async (type) => {
+    expect(await check(<Field {...fieldProps(type, true)} formError={undefined} isRequired />)).toHaveNoViolations();
+  });
+
+  it.each(requiredFieldTypes)("Field type %s marked required and invalid has no violations", async (type) => {
+    expect(await check(<Field {...fieldProps(type, false)} isRequired />)).toHaveNoViolations();
+  });
+
   // ── The addon slot ──
   // A consumer node beside the label (a native button, because the library Button drops props it
   // does not list). It must sit OUTSIDE the <label>: inside, it would join the control's accessible

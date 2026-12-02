@@ -78,6 +78,8 @@ export type FieldTimeProps = {
   isDisabled?: boolean;
   error?: string;
   list?: OptionProps[];
+  // Sets aria-required on the time input. Form sets it from schema.required (2026-11 item 326).
+  isRequired?: boolean;
 };
 // Serves both "date-day" and "date-week". `dayLabels` localizes the seven visible labels; the
 // stored VALUE stays the English day name, because that is what consumers already have saved.
@@ -89,6 +91,8 @@ export type FieldDayProps = {
   isDisabled?: boolean;
   error?: string;
   dayLabels?: string[];
+  // Sets aria-required on the select. Form sets it from schema.required (2026-11 item 326).
+  isRequired?: boolean;
 };
 export type AuthFieldProp = {
   name: string;
@@ -100,6 +104,8 @@ export type AuthFieldProp = {
   labels?: string;
   error?: string;
   formMessage?: string;
+  // Sets aria-required on the password input. Form sets it from schema.required (2026-11 item 326).
+  isRequired?: boolean;
 };
 export type SelectFileProp = {
   name: string;
@@ -201,6 +207,13 @@ export interface FormFieldWords {
   entriesFull?: string;
   /** The remove question's opt out. Default "Don't show again". */
   skipRemovalQuestion?: string;
+  /**
+   * Read by a screen reader after the label of a field named in `schema.required`, where sighted
+   * readers see the asterisk. Default "required".
+   */
+  required?: string;
+  /** Beside the file picker on a device with a mouse, saying an image can be dropped there. Default "or drop an image here". */
+  dropHint?: string;
 }
 // What FormProps.entriesRef points at. Groups are named by their `groupName` (sections), never by
 // the toggle field that opens them (hasSections). A card's position is its place in the group's
@@ -238,6 +251,10 @@ export type InputCheckBoxProps = {
   onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   onBlur?: () => void;
   formMessage?: string;
+  // Draws the required marker in either label branch and sets aria-required on the checkbox.
+  isRequired?: boolean;
+  // The word a screen reader hears for the marker. Defaults to "required".
+  requiredLabel?: string;
 };
 export interface NumberInputProps {
   name: string;
@@ -256,6 +273,8 @@ export interface NumberInputProps {
   onChange?: (value: string) => void;
   onBlur?: () => void;
   formMessage?: string;
+  // Sets aria-required on every input the control renders (2026-11 item 326).
+  isRequired?: boolean;
 }
 export type InputProps = {
   name: string;
@@ -275,6 +294,8 @@ export type InputProps = {
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   autoComplete?: string;
   formMessage?: string;
+  // Sets aria-required on the control. The visible marker is the label's job, never the input's.
+  isRequired?: boolean;
 };
 // `value` is the COMMITTED search, not what is being typed: SearchBar holds the typed text itself and
 // calls `onChange` after the pause. `name` is the input id, so it must be unique per mount. `label` is
@@ -420,6 +441,10 @@ export interface FormFieldProps {
   addon?: React.ReactNode;
   // Form's own control words (FormProps.fieldWords). Unlike addon it reaches a group's slots too.
   fieldWords?: FormFieldWords;
+  // True when this TOP LEVEL field's name is in the Form's schema.required. FormField's entry
+  // branch clears it for a group's slots, because required validation never reads a card's live
+  // value, so a marker there would promise a check that cannot be met (2026-11 item 326).
+  isRequired?: boolean;
   handleChange: (value: FormInitialValue, fieldId?: string) => void;
   setConfirmRemovals?: (key: boolean) => void;
   handleCheckbox?: (key: OnchangeProps) => void;
@@ -457,6 +482,12 @@ export interface LabelProps {
   className?: string;
   error?: string;
   message?: string;
+  // Draws a red asterisk (hidden from assistive tech) and a visually hidden `requiredLabel` after
+  // the label text, and gives the <label> the id `${domId}-label` so a control that is not the
+  // label's own target (the file picker's button) can be named by it. Off, the markup is unchanged.
+  isRequired?: boolean;
+  // The word a screen reader hears for the marker. Defaults to "required".
+  requiredLabel?: string;
 }
 // The one field layout: label, control, optional help, error. `error` is rendered by the shell
 // and must NOT also be passed to a Label inside it, or two nodes share the `${name}-error` id
@@ -477,6 +508,9 @@ export interface FieldShellProps {
   // (sr-only) and still names the control, and the addon still shows. Left off, the shell renders
   // exactly what it rendered before the slot existed, with no row wrapper.
   addon?: React.ReactNode;
+  // Passed to the shell's Label (see LabelProps.isRequired and requiredLabel).
+  isRequired?: boolean;
+  requiredLabel?: string;
 }
 /**
  * What `UploadFile` hands a custom trigger through `renderTrigger`.
@@ -501,6 +535,14 @@ export interface UploadFileProps {
   error?: string;
   onSelect: (e: File | string) => void;
   formMessage?: string;
+  /**
+   * Marks the field required: the hidden input gets aria-required, and the choose button is named
+   * by its own words followed by the field's label, which carries the required word. The label it
+   * points at is the shell's when `hideLabels` is set, or UploadFile's own otherwise.
+   */
+  isRequired?: boolean;
+  /** The word a screen reader hears for UploadFile's own required marker. Defaults to "required". */
+  requiredLabel?: string;
   /**
    * Replaces the choose button, the remove buttons and the preview with the consumer's own element,
    * so an image can be its own picker (an in place image editor). The function receives
@@ -558,6 +600,8 @@ export interface SelectProp {
   // The alt text of the selected option's thumbnail. Defaults to "selection thumbnail"; pass a
   // localized string, or "" when the option's own text already says what the picture shows.
   thumbnailAlt?: string;
+  // Sets aria-required on the native select (2026-11 item 326).
+  isRequired?: boolean;
   onChange?: (key: string) => void;
 }
 /** One optgroup of a Select: its visible group label and the options under it. */

@@ -123,3 +123,22 @@ export const EntriesHandle: Story = {
   name: "Entries handle (entriesRef, onEntriesChange)",
   render: () => <EntriesHandleHarness />,
 };
+
+/**
+ * A field named in `schema.required` shows a red asterisk beside its label before anything is
+ * submitted, and its control carries `aria-required`; a screen reader hears `fieldWords.required`
+ * ("required" by default) instead of the asterisk. "Website" is optional and shows neither. Press
+ * Save with "App name" empty to see the error the submit still draws.
+ */
+export const RequiredAndOptional: Story = {
+  name: "Required and optional fields",
+  args: {
+    initialValues: { appName: "", email: "", website: "", logo: "" },
+    labels: { appName: "App name", email: "Contact email", website: "Website", logo: "Logo" },
+    types: { logo: "file" },
+    placeholders: { appName: "My app", email: "you@example.com", website: "https://example.com" },
+    schema: { required: ["appName", "email", "logo"] },
+    submitLabel: "Save",
+    onSubmit: () => {},
+  },
+};

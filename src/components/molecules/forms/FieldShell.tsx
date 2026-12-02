@@ -31,14 +31,21 @@ import { useFieldDomId } from "@nxs-utils/hooks/useFieldDomId";
  * exact markup it gets today.
  */
 const FieldShell: React.FC<FieldShellProps> = (props) => {
-  const { name, label, hideLabel, error, message, help, className, addon, children } = props;
+  const { name, label, hideLabel, error, message, help, className, addon, isRequired, requiredLabel, children } = props;
   const domId = useFieldDomId(name);
 
   // The same `label &&` expression the shell has always rendered, hoisted so both branches below
   // place the identical node. Kept as an expression rather than a ternary so the no addon branch
   // stays byte for byte what it was.
   const labelNode = label && (
-    <Label name={name} label={label} message={message} className={hideLabel ? "field-label sr-only" : "field-label"} />
+    <Label
+      name={name}
+      label={label}
+      message={message}
+      className={hideLabel ? "field-label sr-only" : "field-label"}
+      isRequired={isRequired}
+      requiredLabel={requiredLabel}
+    />
   );
 
   return (

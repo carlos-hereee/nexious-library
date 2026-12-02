@@ -49,7 +49,7 @@ const Select: React.FC<SelectProp> = (props) => {
   const { list, onChange, className, name, hideLabels, label, error, formMessage, active, clearSelection, isDisabled } =
     props;
   const { placeholder, inShell, value, groups, labelId, clearLabel = DEFAULT_CLEAR_LABEL } = props;
-  const { thumbnailAlt = DEFAULT_THUMBNAIL_ALT } = props;
+  const { thumbnailAlt = DEFAULT_THUMBNAIL_ALT, isRequired } = props;
   const domId = useFieldDomId(name);
   const isValueMode = value !== undefined;
 
@@ -102,6 +102,7 @@ const Select: React.FC<SelectProp> = (props) => {
           // announced as invalid and points at the Label's `${domId}-error` node.
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${domId}-error` : undefined}
+          aria-required={isRequired || undefined}
           onChange={(e) => onChange?.(e.target.value)}
         >
           {isValueMode ? (

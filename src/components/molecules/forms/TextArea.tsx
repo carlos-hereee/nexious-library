@@ -4,7 +4,7 @@ import { useFieldDomId } from "@nxs-utils/hooks/useFieldDomId";
 
 const TextArea = (props: TextAreaProps) => {
   const { hideLabels, className, formMessage, input, error } = props;
-  const { value, name, placeholder, label, onChange, isDisabled } = input;
+  const { value, name, placeholder, label, onChange, isDisabled, isRequired } = input;
   const domId = useFieldDomId(name);
 
   return (
@@ -22,6 +22,7 @@ const TextArea = (props: TextAreaProps) => {
         onChange={(event) => onChange && onChange(event.currentTarget.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${domId}-error` : undefined}
+        aria-required={isRequired || undefined}
       />
     </>
   );

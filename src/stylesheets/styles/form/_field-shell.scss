@@ -73,3 +73,12 @@
   font-size: var(--text-small);
   color: var(--danger-text);
 }
+
+// The required marker Label draws after a required field's name (2026-11 item 326). Same token as
+// the error text above and for the same measured reason: --danger-text clears 1.4.3 AA on light,
+// dark and Arcane surfaces, where the danger accent fails on dark. The asterisk is aria-hidden; the
+// sr-only word beside it is what a screen reader hears.
+.label-required {
+  margin-inline-start: var(--space-extra-small);
+  color: var(--danger-text);
+}

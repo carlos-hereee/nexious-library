@@ -2,7 +2,7 @@ import { InputPrice, Label } from "@nxs-atoms";
 import type { NumberInputProps } from "nxs-form";
 
 const FieldPrice: React.FC<NumberInputProps> = (props) => {
-  const { max, value, onChange, onBlur, name, label, hideLabel, error, formMessage, type } = props;
+  const { max, value, onChange, onBlur, name, label, hideLabel, error, formMessage, type, isRequired } = props;
   const handlePriceChange = (e: string, t: string) => {
     if (t === "pennies" && onChange) {
       const dollars = Math.floor(value / 100);
@@ -28,6 +28,7 @@ const FieldPrice: React.FC<NumberInputProps> = (props) => {
             value={Math.floor(value / 100)}
             onChange={(e) => handlePriceChange(e, "dollars")}
             onBlur={onBlur}
+            isRequired={isRequired}
           />
           <span className="size-3x">.</span>
           <InputPrice
@@ -36,6 +37,7 @@ const FieldPrice: React.FC<NumberInputProps> = (props) => {
             value={value % 100}
             onChange={(e) => handlePriceChange(e, "pennies")}
             onBlur={onBlur}
+            isRequired={isRequired}
           />
         </div>
       ) : (
@@ -46,6 +48,7 @@ const FieldPrice: React.FC<NumberInputProps> = (props) => {
             value={value % 100}
             onChange={(e) => handlePriceChange(e, "pennies")}
             onBlur={onBlur}
+            isRequired={isRequired}
           />
         </div>
       )}

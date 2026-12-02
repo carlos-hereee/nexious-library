@@ -6,7 +6,7 @@ const FieldQuantity: React.FC<NumberInputProps> = (props) => {
   // `isDisabled={disableForm}`, and consumed by InputQuantity as `disabled`, but it was never
   // destructured here, so the chain broke at this one link and a `type: "number"` field stayed
   // editable while the rest of a submitting form was disabled. Found by the Phase 5 axe sweep.
-  const { schema, value, onChange, onBlur, name, label, hideLabel, error, formMessage, isDisabled } = props;
+  const { schema, value, onChange, onBlur, name, label, hideLabel, error, formMessage, isDisabled, isRequired } = props;
 
   return (
     <>
@@ -18,6 +18,7 @@ const FieldQuantity: React.FC<NumberInputProps> = (props) => {
         value={value}
         error={error}
         isDisabled={isDisabled}
+        isRequired={isRequired}
         onChange={onChange}
         onBlur={onBlur}
       />

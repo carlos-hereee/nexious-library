@@ -19,9 +19,11 @@ const PREVIEW_LABEL = "Image Preview";
 const UploadFile: React.FC<UploadFileProps> = (props) => {
   const { label, hideLabels, onSelect, className, value, formMessage, input, error, renderTrigger } = props;
   const { selectLabel = SELECT_LABEL, removeLabel = REMOVE_LABEL, previewLabel = PREVIEW_LABEL } = props;
+  const { isRequired, requiredLabel } = props;
   const { name, isDisabled } = input;
   const domId = useFieldDomId(name);
   const hasCustomTrigger = Boolean(renderTrigger);
+  const hasRequiredName = Boolean(isRequired && label);
   // required props
   const [previewImage, setPreviewImage] = useState<string>("");
   const imageUploaderRef = useRef<HTMLInputElement>(null);
@@ -100,7 +102,16 @@ const UploadFile: React.FC<UploadFileProps> = (props) => {
   return (
     <div className={`field-upload ${className || ""}`}>
       <div className="field-upload-field">
-        {!hideLabels && <Label name={name} label={label} error={error} message={formMessage} />}
+        {!hideLabels && (
+          <Label
+            name={name}
+            label={label}
+            error={error}
+            message={formMessage}
+            isRequired={isRequired}
+            requiredLabel={requiredLabel}
+          />
+        )}
         <input
           type="file"
           onChange={selectImage}
@@ -111,13 +122,20 @@ const UploadFile: React.FC<UploadFileProps> = (props) => {
           // The input is visually hidden behind a custom trigger button, so it still needs
           // an accessible name of its own for screen readers and file-picker tooling.
           aria-label={label || selectLabel}
+          aria-required={isRequired || undefined}
           hidden
         />
         {/* Choosing a file is the neutral action and removing it the destructive one, on the nxs-btn
             family (2026-11 item 337); the legacy btn-main and btn-cancel classes stay beside them until
             2026-11 item 339 because the client still styles them. */}
+        {/* The label's htmlFor points at the hidden input, which no one can focus, so the button a
+            keyboard lands on would be named only "Choose a file". On a required field it is named
+            by its own words and then the label, whose id Label sets only when required, so it reads
+            "Choose a file, Logo required" (2026-11 item 326). */}
         <Button
           className={buildNxsButtonClass({ variant: "secondary", className: "btn-main" })}
+          id={hasRequiredName ? `${domId}-choose` : undefined}
+          aria-labelledby={hasRequiredName ? `${domId}-choose ${domId}-label` : undefined}
           onClick={imageClick} isDisabled={isDisabled}>
           {selectLabel}
         </Button>

@@ -24,7 +24,7 @@ import { useFieldDomId } from "@nxs-utils/hooks/useFieldDomId";
  * is only half solved; user timezone preference is tracked as 2026-08 item 16.
  */
 const FieldTime: React.FC<FieldTimeProps> = (props) => {
-  const { name, value, onChange, isDisabled, error, list } = props;
+  const { name, value, onChange, isDisabled, error, list, isRequired } = props;
   const domId = useFieldDomId(name);
   // A datalist needs an id, and the field name is not guaranteed unique on a page with two forms.
   const listId = useId();
@@ -52,6 +52,7 @@ const FieldTime: React.FC<FieldTimeProps> = (props) => {
         list={list && list.length > 0 ? listId : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${domId}-error` : undefined}
+        aria-required={isRequired || undefined}
         onChange={(event) => onChange(toWireTime(event.currentTarget.value))}
       />
       {list && list.length > 0 && (
