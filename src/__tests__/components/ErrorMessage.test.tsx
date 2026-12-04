@@ -11,7 +11,16 @@ import { formatReceived, buildErrorReport } from "@nxs-utils/app/buildErrorRepor
 // default. Both module-level registries are reset between tests: the dev-mode override
 // would otherwise leak into every later test, and a panel left registered by one test
 // would win the "first panel" election in the next.
+//
+// Every panel also logs its report with console.warn on purpose (the console half of the dev
+// report). These tests render bad props deliberately, so that output is expected and silenced
+// here; the spy is restored after each test so no other suite loses a real warning.
+let warnSpy: jest.SpyInstance;
+beforeEach(() => {
+  warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+});
 afterEach(() => {
+  warnSpy.mockRestore();
   setDevMode(undefined);
   resetPanelRegistry();
 });

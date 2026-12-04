@@ -90,7 +90,7 @@ describe("Calendar month touch up (2026-11-11)", () => {
   it("jumps Last month of the year to December of the same year", () => {
     const onDateChange = jest.fn();
     render(<Calendar value={seed} onDateChange={onDateChange} />);
-    screen.getByRole("button", { name: "Last month of the year" }).click();
+    fireEvent.click(screen.getByRole("button", { name: "Last month of the year" }));
     const landed: Date = onDateChange.mock.calls[onDateChange.mock.calls.length - 1][0];
     expect(landed.getFullYear()).toBe(2026);
     expect(landed.getMonth()).toBe(11);

@@ -227,4 +227,20 @@ describe("Table parts", () => {
     expect(container.querySelector("thead th")).toHaveClass("cell-header");
     expect(screen.getByText("9 to 5")).toHaveClass("table-cell", "cell-data");
   });
+
+  it("HoursOfOperation draws one caption and keeps its footer note out of a caption", () => {
+    const { container } = render(
+      <HoursOfOperation
+        data={{
+          days: [{ uid: "mon", value: "monday", details: "9 to 5" }],
+          header: { title: "Hours", subtitle: "Eastern time" },
+          footer: { data: "Closed on holidays" },
+        }}
+      />
+    );
+    expect(container.querySelectorAll("caption")).toHaveLength(1);
+    expect(container.querySelector("caption")).toHaveTextContent("HoursEastern time");
+    expect(container.querySelector("tfoot caption")).toBeNull();
+    expect(screen.getByText("Closed on holidays").tagName).toBe("TD");
+  });
 });

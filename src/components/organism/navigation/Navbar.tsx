@@ -13,7 +13,9 @@ const Navbar: React.FC<NavbarProps> = (props) => {
     >
       {menu.map((m) => (
         <ListItem
-          key={m.menuId}
+          // menuId is optional on MenuProp and the Header docs make `name` the only required field,
+          // so a menu built to the docs has no menuId; name is the fallback key.
+          key={m.menuId ?? m.name}
           hideIcons={hideIcons}
           className={className}
           item={m}

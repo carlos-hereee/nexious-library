@@ -11,6 +11,8 @@ const baseProps = (over: Partial<FormFieldProps> = {}): FormFieldProps => ({
   type: "text",
   fieldId: "title-id",
   handleChange: jest.fn(),
+  // A checkbox is wired to handleCheckbox, never handleChange, the way Form always passes it.
+  handleCheckbox: jest.fn(),
   ...over,
 });
 

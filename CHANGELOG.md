@@ -9,11 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.1] - 2026-12-03
+
+### Clean console in tests, and three markup fixes (owner request, no ledger item)
+
+#### Fixed
+
+- **`Navbar` keys a menu entry by `name` when it has no `menuId`.** `menuId` is optional on
+  `MenuProp` and the Header docs make `name` the only required field, so a menu built to the docs
+  gave every entry an undefined key and React warned about duplicate keys.
+- **`DataList` keys an option by `value` when it has no `uid`,** for the same reason.
+- **`HoursOfOperation` draws valid table markup.** Its title and subtitle now share one `caption`
+  (HTML allows one per table) as two lines, and its footer note is a cell spanning every day
+  instead of a `caption` inside `tfoot`, which HTML does not allow. The classes `table-title`,
+  `table-subtitle` and `table-footer-caption` are unchanged; an empty title and subtitle draw no
+  caption, and an empty footer note draws no `tfoot`.
+
+#### Changed
+
+- The test suite prints nothing to the console: the ErrorMessage tests silence the dev report
+  they trigger on purpose, the Field fixtures pass `handleCheckbox` the way Form does, and the
+  Calendar test clicks through `fireEvent`.
+- This CHANGELOG names 5.3.0 and 5.4.0 correctly: item 326 is 5.4.0, and the Footer credit row is
+  5.3.0.
+
 ## [5.4.0] - 2026-12-03
-
-### Footer credit row (2026-11 item 431 Phase 2) (line 74)
-
-## [5.3.0] - 2026-11-25
 
 ### Image picker takes a drop or a paste (2026-11 item 326 Phase 2)
 
@@ -76,6 +96,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Every consumer form with `schema.required` shows the marker on its next install,** with the
   English word "required" for screen readers until the consumer passes `fieldWords.required`.
+
+## [5.3.0] - 2026-11-25
 
 ### Footer credit row (2026-11 item 431 Phase 2)
 

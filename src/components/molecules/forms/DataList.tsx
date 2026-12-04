@@ -26,7 +26,9 @@ const DataList = (props: DataListProps) => {
         {list.map((l) => (
           <Button
             label={isSelected(l.value) ? `${emojis.checkedBox} ${l.label}` : `${emojis.emptyCircle} ${l.label}`}
-            key={l.uid}
+            // uid is optional on an option; value is required and unique within one list (selection
+            // already relies on that), so it is the fallback key.
+            key={l.uid ?? l.value}
             isDisable={isDisabled}
             className={l.themeId ? l.name : ""}
             onClick={() => handleToggle(l.value)}

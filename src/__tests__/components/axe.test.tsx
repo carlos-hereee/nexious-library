@@ -175,6 +175,8 @@ describe("axe accessibility (no violations on isolated renders)", () => {
     hideLabels,
     dataList: { title: selectList },
     handleChange: () => {},
+    // A checkbox is wired to handleCheckbox, never handleChange, the way Form always passes it.
+    handleCheckbox: () => {},
   });
 
   it.each(fieldTypes)("Field type %s in an error state has no violations", async (type) => {

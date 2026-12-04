@@ -137,9 +137,16 @@ tfoot {
   font-weight: var(--font-bold);
 }
 
-tfoot caption {
-  caption-side: bottom; /* Places the caption below the table */
-  text-align: center; /* Centers the text within the caption */
+// HoursOfOperation's footer note: a caption cannot sit in a tfoot, so it is a spanning cell.
+.table-footer-caption {
+  text-align: center;
+}
+
+// HoursOfOperation's one caption holds its title and subtitle as two lines, so each line needs
+// to be a block for its margin to apply.
+.table-caption-stack > .table-title,
+.table-caption-stack > .table-subtitle {
+  display: block;
 }
 
 .table-title {
