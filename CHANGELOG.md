@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [5.4.1] - 2026-12-03
 
-### Clean console in tests, and three markup fixes (owner request, no ledger item)
+### A polished Table, a clean console in tests, and three markup fixes (owner request, no ledger item)
 
 #### Fixed
 
@@ -24,6 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of a `caption` inside `tfoot`, which HTML does not allow. The classes `table-title`,
   `table-subtitle` and `table-footer-caption` are unchanged; an empty title and subtitle draw no
   caption, and an empty footer note draws no `tfoot`.
+
+- **`Table` reads as a table, not a spreadsheet.** The four sided cell grid is gone: rows keep the
+  stripe, the header keeps its hairline, and one rule closes the table and opens its footer. A body
+  row header no longer carries the header fill, body cells align on their first line (baseline) so
+  a short cell sits level with a wrapped one, and column labels take `--text-secondary`. Borders go
+  to width 0 rather than `none`, so a consumer that wants its lines back sets only a width.
+- **A stacked `Table` on a phone is a set of even cards.** Every card shares `--surface` (the
+  stripe no longer grays every second card), the row header is the card's title with no label and
+  a rule under it, and each label sits over its value at the card's full width. The stacked empty
+  message is centered again.
 
 #### Changed
 

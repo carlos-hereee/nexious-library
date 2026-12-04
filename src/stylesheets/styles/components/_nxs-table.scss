@@ -33,9 +33,30 @@
   text-align: left;
 }
 
+// ── Rules, not a grid ──
+// The reset draws every cell boxed on all four sides, which reads as a spreadsheet: a full grid,
+// the header fill and the zebra stripe all compete to say "this is a row". nxs-table keeps the
+// stripe (rows stay scannable in both themes) and the header's own hairline (the reset's inset
+// shadow, which also survives a pinned header), and drops every other line. A last rule closes
+// the table so the final stripe does not end on nothing.
+//
+// Widths go to 0 rather than `border: none` on purpose: the style stays solid, so a consumer that
+// wants its own lines back (the client's Form Fill tables draw a sheet grid) only sets a width.
+.nxs-table .nxs-table-header-cell,
+.nxs-table .nxs-table-cell {
+  border-width: 0;
+}
+.nxs-table tbody tr:last-child > .nxs-table-cell {
+  border-bottom-width: 1px;
+}
+
 .nxs-table .nxs-table-header-cell {
   padding: var(--space-small) var(--space-medium-small);
   text-align: left;
+  // Bottom, so a header that wraps to two lines still sits on the rule under it.
+  vertical-align: bottom;
+  // Column labels recede so the data leads; the overline treatment already marks them as labels.
+  color: var(--text-secondary);
   font-size: var(--text-extra-small);
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-overline);
@@ -43,15 +64,28 @@
   white-space: nowrap;
 }
 
+// Baseline, not middle: when one cell wraps to three lines, a middle aligned neighbor floats
+// beside its second line and the row stops reading left to right. A one line row fills the row
+// height with its padding, so baseline looks the same as middle there.
 .nxs-table .nxs-table-cell {
   padding: var(--space-medium-small);
   color: var(--text);
-  vertical-align: middle;
+  vertical-align: baseline;
 }
 
 // A body th (a row header) keeps body type: the overline treatment is for column labels only.
+// The reset gives every th the header fill, which turned the first column into a second header
+// band; a row header is data and takes its row's stripe instead.
 .nxs-table tbody th.nxs-table-cell {
   font-weight: var(--font-semibold);
+  background-color: transparent;
+}
+
+// The caller's footer rows are plain tr and td (no nxs class), so they are reached by element.
+.nxs-table-footer :is(td, th) {
+  border-width: 0;
+  border-top-width: 1px;
+  padding: var(--space-medium-small);
 }
 
 .nxs-table-dense .nxs-table-cell {
@@ -127,8 +161,10 @@
 }
 
 // ── Stacked on a phone (opt in: isStackedOnMobile) ──
-// The MARKUP stays one table at every width; only the presentation changes, so assistive
-// technology gets identical row and column semantics on a phone and a desktop. Each cell prints
+// The MARKUP stays one table at every width; only the presentation changes. Chromium keeps the
+// table's row and column semantics through display:block, but WebKit (Safari, VoiceOver) drops
+// them, so the stacked view there is not yet the same table to assistive technology; explicit
+// ARIA table roles on the markup are the fix, filed in TECH_DEBT. Each cell prints
 // its column's name from data-label, because a stacked cell with no header beside it is just an
 // unlabelled value. The client stacks at 720px; the library's nearest breakpoint is tablet.
 @include mixins.devices(tablet) {
@@ -151,7 +187,9 @@
   }
   // The reset's `tbody tr { height }` is honored on a block row, which pinned a stacked card at
   // the row height while its cells ran taller and overlapped the next card in the client.
-  .nxs-table-stacked tbody tr {
+  // `:nth-child(n)` matches every row; it is there to outrank the reset's even row stripe, which
+  // painted every second card gray. A stacked row is a card, and cards in one list share a surface.
+  .nxs-table-stacked tbody tr:nth-child(n) {
     height: auto;
     margin-bottom: var(--space-medium-small);
     padding: var(--space-small) var(--space-medium-small);
@@ -159,24 +197,44 @@
     border-radius: var(--radius-medium);
     background-color: var(--surface);
   }
+  // The label sits over its value, so every value gets the card's full width. A label beside the
+  // value (either pushed apart by space-between or in a fixed share) squeezed a one sentence value
+  // into a five line column and wrapped a long label such as "How long it lasts".
+  // No gap inside a cell and padding between cells, so a label hugs its own value and the space to
+  // the next field is clearly larger; equal spacing read as an even ladder of unpaired lines.
   .nxs-table-stacked .nxs-table-cell {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-medium);
-    padding: var(--space-extra-small) 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: var(--space-small) 0;
     border: none;
     text-align: left;
   }
   .nxs-table-stacked .nxs-table-cell[data-label]::before {
     content: attr(data-label);
-    flex: none;
     font-size: var(--text-extra-small);
     letter-spacing: var(--tracking-overline);
     text-transform: uppercase;
     color: var(--text-secondary);
   }
+  // The row header is the card's title: no header fill (that band was the reset's th background),
+  // no column label (a title that reads "Prop columns" is a field, not a heading), and a rule under
+  // it so it heads the card instead of reading as its first field.
+  .nxs-table-stacked tbody th.nxs-table-cell[data-label]::before {
+    content: none;
+  }
+  .nxs-table-stacked tbody th.nxs-table-cell {
+    margin-bottom: var(--space-extra-small);
+    padding-bottom: var(--space-small);
+    // The card's own edge color, so the title rule reads as part of the card, not a heavier line.
+    border-bottom: 1px solid var(--surface-edge);
+    background-color: transparent;
+  }
+  // A stacked cell is a column, so centering is align-items (and text-align, which the cell rule
+  // above set to left), not justify-content.
   .nxs-table-stacked .nxs-table-empty {
-    justify-content: center;
+    align-items: center;
+    text-align: center;
   }
 }
