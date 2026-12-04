@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.1] - 2026-12-03
+
 ### Developer error messages say what failed, once (2026-12 item 428)
 
 #### Fixed
@@ -42,8 +44,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from `console.error` to `console.warn`,** carry the `[nexious-library]` prefix, name the field
   or form and what the component did instead, and print in development only.
 - The `Header` and `ErrorMessages` teaching specs were corrected, and `CountDown` gained one.
-
-## [5.4.1] - 2026-12-03
 
 ### A polished Table, a clean console in tests, and three markup fixes (owner request, no ledger item)
 
