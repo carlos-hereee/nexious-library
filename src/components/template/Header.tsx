@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BurgerButton, ErrorMessages, Logo } from "@nxs-molecules";
 import { Navbar } from "@nxs-organism";
 import { useRequiredProps } from "@nxs-utils/hooks/useRequiredProps";
+import { devWarn } from "@nxs-utils/app/devWarn";
 import type { HeaderProps, MenuProp } from "nxs-navigation";
 
 /**
@@ -23,7 +24,7 @@ const Header: React.FC<HeaderProps> = (props) => {
     logo,
     ping,
     language,
-    theme,
+    className,
     uniqueId,
     themeList,
     includeHome,
@@ -31,12 +32,25 @@ const Header: React.FC<HeaderProps> = (props) => {
     hideIcons,
     utilities,
     activePath,
+    isDev,
   } = props;
   const { updateMenu, onLogoClick, handleTheme, onHomeClick } = props;
-  const { errors } = useRequiredProps({ menu }, true);
+  const { errors } = useRequiredProps({ menu });
   const [isActive, setActive] = useState(false);
   const [isClose, setClose] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+
+  // updateMenu is typed as required, but a JS caller or a loosely typed wrapper can still omit it.
+  // The header stays useful without it (logo, menu, theme), so warn instead of replacing it.
+  const hasMenuEntries = !!menu && menu.length > 0;
+  useEffect(() => {
+    if (!hasMenuEntries || typeof updateMenu === "function") return;
+    devWarn(
+      "Header",
+      "has a menu but no updateMenu, so a click on a menu entry closes the menu and navigates nowhere. Pass updateMenu={(entry) => navigate(entry.link)}.",
+      { isDev }
+    );
+  }, [hasMenuEntries, updateMenu, isDev]);
 
   useEffect(() => {
     const handler = () => setClose(true);
@@ -56,7 +70,9 @@ const Header: React.FC<HeaderProps> = (props) => {
 
   const handleClick = (e: MenuProp) => {
     setActive(!isActive);
-    updateMenu(e);
+    // Without updateMenu the click still toggles the menu; it used to throw
+    // "updateMenu is not a function" from inside the library.
+    if (typeof updateMenu === "function") updateMenu(e);
   };
   const handleHomeClick = () => {
     setActive(!isActive);
@@ -67,7 +83,7 @@ const Header: React.FC<HeaderProps> = (props) => {
   // integration error worth replacing the header with a message. useRequiredProps
   // was hardened after 3.0.7 to also flag [] as "missing", so the old
   // `lightColor === "red"` gate blanked the ENTIRE header on every menu-less page.
-  if (!menu) return <ErrorMessages errors={errors} component="header" />;
+  if (!menu) return <ErrorMessages errors={errors} component="Header" isDev={isDev} />;
   return (
     <header className={layout} id={uniqueId} ref={headerRef}>
       {logo && <Logo hero={logo} label={logo.title} onLogoClick={onLogoClick} />}
@@ -81,9 +97,9 @@ const Header: React.FC<HeaderProps> = (props) => {
               handleTheme={handleTheme}
               language={language}
               themeList={themeList}
-              theme={theme}
+              className={className}
               hideIcons={hideIcons}
-              active={theme}
+              active={className}
               activePath={activePath}
               includeHome={includeHome}
               onHomeClick={handleHomeClick}
@@ -103,9 +119,9 @@ const Header: React.FC<HeaderProps> = (props) => {
               hideIcons={hideIcons}
               language={language}
               themeList={themeList}
-              active={theme}
+              active={className}
               activePath={activePath}
-              theme={`alt-${theme}`}
+              className={`alt-${className}`}
               includeHome={includeHome}
               onHomeClick={handleHomeClick}
               handleTheme={handleTheme}

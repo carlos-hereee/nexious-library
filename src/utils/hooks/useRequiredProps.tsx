@@ -1,9 +1,17 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import type { RequiredTypesProps, ErrorMessageProp, LightSystem } from "nxs-errors";
+
+// Which required props a component is missing, ready for <ErrorMessages>. Header and PaginateForm
+// call it; it is internal and not exported from the package.
+//
+// WHY IT DERIVES DURING RENDER: it used to fill state from an effect, so the FIRST render was
+// always "green". A component that reads a required prop on that first render (PaginateForm
+// indexes `paginate[page]`) crashed with a bare TypeError before its panel could ever show.
+// Computing the list in render means the guard sees the truth on the first pass.
 
 // A required prop counts as "missing" when it is undefined, null, or empty
 // (empty string, empty array, empty object). Booleans and the number 0 are
-// intentionally valid values, never missing — flagging them would wrongly
+// intentionally valid values, never missing, flagging them would wrongly
 // reject legitimate `false`/`0` props.
 const isMissingValue = (value: unknown): boolean => {
   if (value === undefined || value === null) return true;
@@ -13,38 +21,24 @@ const isMissingValue = (value: unknown): boolean => {
   return false;
 };
 
-export const useRequiredProps = (props: RequiredTypesProps, isAProp?: boolean) => {
-  const [lightColor, setLightColor] = useState<LightSystem>("green");
-  const [errors, setErrors] = useState<ErrorMessageProp[]>([]);
+export const useRequiredProps = (props: RequiredTypesProps): { lightColor: LightSystem; errors: ErrorMessageProp[] } => {
+  // Cheap enough to run every render. `props` is a fresh object literal each time, so it cannot
+  // be a memo dependency; the joined name list is the stable identity of "what is missing".
+  const missingProps = Object.keys(props).filter((key) => isMissingValue(props[key]));
+  const signature = missingProps.join("|");
 
-  useEffect(() => {
-    setLightColor("green");
-    setErrors([]);
+  const errors = useMemo(
+    () =>
+      missingProps.map((name) => ({
+        prop: name,
+        code: "missingProps",
+        value: props[name],
+        name,
+      })),
+    // `props` and `missingProps` are rebuilt every render; `signature` is their meaningful
+    // projection, so the array (and the panels keyed on it) stays stable while nothing changes.
+    [signature]
+  );
 
-    const missingProps = (name: string) => {
-      setLightColor("red");
-      setErrors((prev) => {
-        const newError: ErrorMessageProp = {
-          prop: name,
-          code: "missingProps",
-          isAProp: !!isAProp,
-          value: props[name],
-          name,
-        };
-        const errorIdx = prev.findIndex((e) => e.name === name);
-        if (errorIdx >= 0) {
-          const updated = [...prev];
-          updated[errorIdx] = newError;
-          return updated;
-        }
-        return [...prev, newError];
-      });
-    };
-
-    Object.keys(props).forEach((key) => {
-      if (isMissingValue(props[key])) missingProps(key);
-    });
-  }, []);
-
-  return { lightColor, errors, setErrors, setLightColor };
+  return { lightColor: errors.length ? "red" : "green", errors };
 };

@@ -1,9 +1,9 @@
 import type { NumberInputProps } from "nxs-form";
 
-const InputPrice: React.FC<NumberInputProps> = ({ max, value, onChange, onBlur, isDisabled, theme }) => {
+const InputPrice: React.FC<NumberInputProps> = ({ max, value, onChange, onBlur, isDisabled, className, isRequired }) => {
   return (
     <input
-      className={`input-price highlight${theme ? ` ${theme}` : ""}`}
+      className={`input-price highlight${className ? ` ${className}` : ""}`}
       type="number"
       min={0}
       max={max}
@@ -14,6 +14,7 @@ const InputPrice: React.FC<NumberInputProps> = ({ max, value, onChange, onBlur, 
       disabled={isDisabled}
       inputMode="numeric"
       pattern="[0-9]*"
+      aria-required={isRequired || undefined}
     />
   );
 };
