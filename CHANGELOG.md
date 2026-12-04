@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-03
+
+### Footer credit row (2026-11 item 431 Phase 2) (line 74)
+
+## [5.3.0] - 2026-11-25
+
 ### Image picker takes a drop or a paste (2026-11 item 326 Phase 2)
 
 #### Added
@@ -488,7 +494,7 @@ so a consumer that changes nothing renders as before apart from the library's ow
   today" on every day).
 
 - **`SelectCard`'s default root sits on `nxs-card`.** It renders `nxs-card nxs-card-nav
-  nxs-select-card` when it is a link or a button and `nxs-card nxs-select-card` when inert, so the
+nxs-select-card` when it is a link or a button and `nxs-card nxs-select-card` when inert, so the
   inert tile takes the card's hover tint. A `classNames.root` still replaces the whole default, so
   a consumer with its own card classes gets none of the new ones.
 
@@ -1028,7 +1034,7 @@ role, so those surfaces theme for the first time.
 - The shimmer keyframe swept **right to left**. A percentage `background-position` on an oversized
   image inverts direction, so the intuitive `-100%` to `100%` runs backwards; it counts down now,
   and the keyframe header explains why so the next reader does not "fix" it back.
-- `ErrorMessage`'s header comment claimed the dev panel is styled as a terminal *because* a
+- `ErrorMessage`'s header comment claimed the dev panel is styled as a terminal _because_ a
   red-bordered card could be mistaken for real UI. Phase 4 made it a red-bordered card, so the
   comment was rewritten rather than left to mislead.
 
@@ -1051,12 +1057,12 @@ a shim protects nobody, and its cost is permanent: a dual resolution path, dev-w
 
 #### Migration
 
-| Before | After |
-|---|---|
-| `theme="cu-btn cu-btn-primary"` | `className="cu-btn cu-btn-primary"` |
-| `theme="entry-rail-thumb"` | `className="entry-rail-thumb"` |
-| `<Button />` (no theme) | `<Button className="btn-main" />`, or `variant="secondary"` for the new system |
-| n/a | `variant="primary" size="large"` |
+| Before                          | After                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| `theme="cu-btn cu-btn-primary"` | `className="cu-btn cu-btn-primary"`                                            |
+| `theme="entry-rail-thumb"`      | `className="entry-rail-thumb"`                                                 |
+| `<Button />` (no theme)         | `<Button className="btn-main" />`, or `variant="secondary"` for the new system |
+| n/a                             | `variant="primary" size="large"`                                               |
 
 **The rename is the whole breaking change, and TypeScript finds every site.** Removing `theme`
 from the props types means a missed call site fails the build loudly instead of silently dropping
