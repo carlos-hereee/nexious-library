@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { FieldTimeProps } from "nxs-form";
 import { to24Hour, toWireTime } from "@nxs-utils/form/time";
 import { useFieldDomId } from "@nxs-utils/hooks/useFieldDomId";
+import { devWarn } from "@nxs-utils/app/devWarn";
 
 /**
  * FieldTime
@@ -33,7 +34,10 @@ const FieldTime: React.FC<FieldTimeProps> = (props) => {
     // Log and degrade rather than throw. The library ships no error boundary, so a throw on the
     // render path white-screens the consumer's whole subtree; Form.tsx and FormField.tsx made
     // exactly this trade already and this matches them.
-    console.error("FieldTime: onChange is required");
+    devWarn(
+      "FieldTime",
+      `field "${name}" has no onChange, so it renders nothing. Form passes onChange for you; a standalone FieldTime needs onChange={(value) => ...}.`
+    );
     return null;
   }
 

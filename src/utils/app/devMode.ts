@@ -1,12 +1,11 @@
 import { isDev } from "@nxs-utils/app/isDev";
 
 // ── Dev-diagnostics switch ───────────────────────────────────────────────────
-// WHY THIS EXISTS: the library's missing-prop panels are a build-time teaching tool.
-// They must be loud in development and absent in production, and the env probe alone
-// cannot guarantee that. `isDev` reads process.env.NODE_ENV, which a bare Vite app does
-// NOT reliably replace inside pre-bundled library code, so a consumer could ship the
-// panels to real users (unpolished) or lose them locally (useless). Both failures are
-// silent, which is the worst kind.
+// WHY THIS EXISTS: the library's dev panels and dev warnings are a build-time teaching tool.
+// They must be loud in development and absent in production. The env probe (`isDev`) follows
+// whatever the consumer's bundler folds into process.env.NODE_ENV, which covers Vite and
+// webpack, but a setup that defines nothing reads as production and goes quiet. The prop and
+// setDevMode() below exist so a consumer can make the gate explicit instead of inherited.
 //
 // So dev mode is resolved from three sources, most specific first:
 //   ① the `isDev` prop on <ErrorMessage> / <ErrorMessages>   (per-call override)
@@ -14,8 +13,7 @@ import { isDev } from "@nxs-utils/app/isDev";
 //   ③ process.env.NODE_ENV !== "production"                  (inherited default)
 //
 // ② mirrors `registerIcons`: a module-level registry the consumer configures at boot.
-// It is the practical answer for Vite, where the consumer CAN read import.meta.env.DEV
-// (replaced correctly in their own build) and hand the result to the library.
+// A Vite consumer can hand it import.meta.env.DEV, which its own build always replaces.
 
 let devModeOverride: boolean | undefined;
 

@@ -9,6 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Developer error messages say what failed, once (2026-12 item 428)
+
+#### Fixed
+
+- **Dev panels and dev warnings show in a Vite dev server.** The dev mode probe read off in the
+  browser because its `typeof process` guard survived the bundler's replacement. It now reads the
+  bare `process.env.NODE_ENV`, so your bundler decides: development shows them, a production build
+  folds them away, and no bundler at all stays silent. `setDevMode()` and the `isDev` prop still
+  override it. If you never saw a panel before, you may see some now.
+- **`PaginateForm` with no `paginate` (or `[]`) shows its dev panel** instead of crashing with a
+  bare TypeError on its first render.
+- **`Header` with a menu and no `updateMenu`** no longer throws `updateMenu is not a function` on
+  click; it warns once in development and the click just closes the menu.
+- **`ButtonCancel` no longer throws** when its confirm dialog has no `onClick` or `onSubmit`; it
+  warns once in development and does nothing for the missing call.
+- **`CountDown` with no `targetDate`** renders the dev panel (nothing in production) instead of a
+  "TARGET DATE NOT SET" heading that end users saw. It takes an optional `isDev` like the other
+  components with a panel.
+- The icon key hint no longer opens with "0, 1, 2": the internal digit glyphs are left out, the
+  keys are alphabetical, and a close key is suggested ("Did you mean "check"?").
+
+#### Changed
+
+- **Headlines are whole sentences** that name the prop and, where it matters, the value:
+  `<Header> is missing the required prop menu`, `<IconButton> icon.icon "chek" is not a
+  registered icon key`. A test of yours that pins the old wording needs updating.
+- **The console prints each mistake once per page load,** however many instances repeat it, as
+  one `console.warn` (headline, received, expected, shape, docs link) followed by a collapsed
+  "How <Component> works" group with the example and common causes.
+- **Misuse messages from `FieldDate`, `FieldTime`, `FormField`, `Form` and `CopyButton` moved
+  from `console.error` to `console.warn`,** carry the `[nexious-library]` prefix, name the field
+  or form and what the component did instead, and print in development only.
+- The `Header` and `ErrorMessages` teaching specs were corrected, and `CountDown` gained one.
+
 ## [5.4.1] - 2026-12-03
 
 ### A polished Table, a clean console in tests, and three markup fixes (owner request, no ledger item)

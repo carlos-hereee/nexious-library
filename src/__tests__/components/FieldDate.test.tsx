@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { render, screen, fireEvent } from "@testing-library/react";
 import FieldDate from "@nxs-molecules/forms/FieldDate";
+import { resetDevWarnings } from "@nxs-utils/app/devWarn";
 
 describe("FieldDate does not fill itself in", () => {
   it("emits nothing on mount", () => {
@@ -29,10 +30,13 @@ describe("FieldDate degrades instead of crashing", () => {
   it("does not throw when onChange is missing", () => {
     // It used to `throw Error("onChange is required")` on the render path. The library ships no
     // error boundary, so that white-screened the consumer's entire subtree.
-    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const spy = jest.spyOn(console, "warn").mockImplementation(() => {});
     expect(() => render(<FieldDate name="publishedOn" value="" />)).not.toThrow();
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(
+      '[nexious-library] <FieldDate> field "publishedOn" has no onChange, so it renders nothing. Form passes onChange for you; a standalone FieldDate needs onChange={(value) => ...}.'
+    );
     spy.mockRestore();
+    resetDevWarnings();
   });
 });
 

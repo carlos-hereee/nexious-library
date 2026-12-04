@@ -607,13 +607,13 @@ The source follows atomic design: `atoms` (leaf primitives), `molecules` (compos
 ## Dev diagnostics
 
 Call a component wrong and it renders a teaching panel in place of itself, instead of failing
-silently or throwing. It is styled as a terminal, deliberately: a build-time diagnostic should
-never be mistakable for real UI, and it means the panel and the `console.warn` render from one
-report with the same leading lines, so the two can never drift.
+silently or throwing. The panel is a red bordered card marked `nexious-library · dev only`, so a
+build time diagnostic is never mistakable for real UI, and it renders from the same report as the
+console warning, so the two can never drift.
 
 ```
-● ● ●  nexious-library · dev only
-<Hero> is missing a required prop: hero
+nexious-library · dev only
+<Hero> is missing the required prop hero
 
 received   undefined
 expected   AssetProps  { url?: string; alt?: string; small?: string }
@@ -629,31 +629,38 @@ can copy, and the mistakes that usually cause that error. The docs link is last,
 panel was not enough.
 
 **When several panels render at once**, the first on the page expands and the rest collapse to
-their headline plus that received/expected pair. Five broken components give you five readable
-diagnoses instead of five walls of prose. Any panel can be toggled open.
+their headline plus that received/expected pair. Any panel can be toggled open.
 
-**These panels are development only.** Visibility resolves from three sources, most specific first:
+**The console reports each mistake once per page load**, however many instances repeat it: one
+`console.warn` with the headline, received, expected, shape and docs link, then a collapsed
+`How <Component> works` group with the teaching detail. Smaller misuse that does not replace a
+component (a `FieldDate` with no `onChange`, a `Form` submitted with no `onSubmit`, a `Header`
+with no `updateMenu`) prints one `[nexious-library] <Component> ...` warning naming the field and
+what the component did instead, through the same gate and the same once per mistake rule.
+
+**All of it is development only.** Visibility resolves from three sources, most specific first:
 
 ```tsx
 // ① per call, on any component that can render a panel
 <Hero hero={hero} isDev={false} />
 
-// ② app wide, once at boot. This is the recommended setup.
+// ② app wide, once at boot, when you want the gate explicit
 import { setDevMode } from "nexious-library";
 setDevMode(import.meta.env.DEV);
 
 // ③ inherited default: process.env.NODE_ENV !== "production"
 ```
 
-Prefer ② over relying on ③. A bare Vite app does not reliably replace `process.env.NODE_ENV`
-inside pre-bundled library code, so without an explicit setting the panels can be missing in
-development or, worse, visible in production. `import.meta.env.DEV` IS replaced correctly in
-your own build, so handing it to `setDevMode` is the one line that makes the gate deterministic.
+③ follows your bundler: Vite and webpack replace `process.env.NODE_ENV` inside the library, so
+development shows the diagnostics and a production build folds them away. A setup that defines
+nothing reads as production and stays quiet; use ② there.
 
 Adding a panel to a component you are writing: describe it in `src/utils/data/componentSpecs.ts`
 (summary, required prop shapes, working example, common causes, docs slug), then render
-`<ErrorMessage error={{ code, prop, value, component }} isDev={isDev} />` from the guard clause.
-A component with no spec still gets a headline, the received value, and a docs-home link.
+`<ErrorMessage error={{ code, prop, value, component }} isDev={isDev} />` from the guard clause,
+before any code that reads the missing prop. A one line misuse warning goes through `devWarn`
+in `src/utils/app/devWarn.ts`. A component with no spec still gets a headline, the received value,
+and a docs-home link.
 
 ## Known limitations
 

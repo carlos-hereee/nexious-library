@@ -1,8 +1,8 @@
 {
-  "missingProps": "is missing a required prop",
-  "iconNotFound": "was given an icon key that is not in the registry",
-  "missingAsset": "is missing its image asset",
+  "missingProps": "is missing the required prop {prop}",
+  "iconNotFound": "{prop} {value} is not a registered icon key",
+  "missingAsset": "{prop} has no image asset to render",
   "missingInitialValues": "is missing initialValues, so it has no fields to build",
-  "wrongPropType": "was given the wrong type for a prop",
-  "emptyCollection": "was given an empty list where it needs at least one item"
+  "wrongPropType": "{prop} has the wrong type: received {value}",
+  "emptyCollection": "{prop} is an empty list, and it needs at least one item"
 }

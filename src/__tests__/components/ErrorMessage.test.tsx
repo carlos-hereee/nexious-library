@@ -5,24 +5,43 @@ import Hero from "@nxs-molecules/assets/Hero";
 import IconButton from "@nxs-molecules/buttons/IconButton";
 import { setDevMode } from "@nxs-utils/app/devMode";
 import { resetPanelRegistry } from "@nxs-utils/app/devPanelRegistry";
-import { formatReceived, buildErrorReport } from "@nxs-utils/app/buildErrorReport";
+import {
+  formatReceived,
+  buildErrorReport,
+  formatReportDetail,
+  formatReportWarning,
+} from "@nxs-utils/app/buildErrorReport";
+import { resetDevWarnings } from "@nxs-utils/app/devWarn";
+import { registerIcons } from "@nxs-atoms/assets/iconRegistry";
 
 // jest runs with NODE_ENV="test", so the env probe reports dev and the panels render by
 // default. Both module-level registries are reset between tests: the dev-mode override
 // would otherwise leak into every later test, and a panel left registered by one test
 // would win the "first panel" election in the next.
 //
-// Every panel also logs its report with console.warn on purpose (the console half of the dev
-// report). These tests render bad props deliberately, so that output is expected and silenced
-// here; the spy is restored after each test so no other suite loses a real warning.
+// Every panel also logs its report on purpose (the console half of the dev report): one
+// console.warn, then a collapsed group printed with groupCollapsed, log and groupEnd. These tests
+// render bad props deliberately, so that output is expected, asserted where it matters, and
+// silenced; the spies are restored after each test so no other suite loses a real warning. The
+// once per mistake registry is reset too, or one test's report would silence the next test's.
 let warnSpy: jest.SpyInstance;
+let groupSpy: jest.SpyInstance;
+let logSpy: jest.SpyInstance;
+let groupEndSpy: jest.SpyInstance;
 beforeEach(() => {
   warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+  groupSpy = jest.spyOn(console, "groupCollapsed").mockImplementation(() => {});
+  logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+  groupEndSpy = jest.spyOn(console, "groupEnd").mockImplementation(() => {});
 });
 afterEach(() => {
   warnSpy.mockRestore();
+  groupSpy.mockRestore();
+  logSpy.mockRestore();
+  groupEndSpy.mockRestore();
   setDevMode(undefined);
   resetPanelRegistry();
+  resetDevWarnings();
 });
 
 describe("ErrorMessage dev panel", () => {
@@ -32,7 +51,7 @@ describe("ErrorMessage dev panel", () => {
   it("names the component and the prop in the headline", () => {
     render(<ErrorMessage error={heroError} />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("<Hero> is missing a required prop: hero");
+    expect(screen.getByRole("alert")).toHaveTextContent("<Hero> is missing the required prop hero");
   });
 
   it("shows the required shape so the reader does not need the docs", () => {
@@ -107,9 +126,9 @@ describe("ErrorMessage dev panel", () => {
   });
 
   it("appends a runtime hint when one is supplied", () => {
-    render(<ErrorMessage error={{ ...heroError, hint: "Currently registered keys: close, check." }} />);
+    render(<ErrorMessage error={{ ...heroError, hint: "Registered keys: check, close." }} />);
 
-    expect(screen.getByText("Currently registered keys: close, check.")).toBeInTheDocument();
+    expect(screen.getByText("Registered keys: check, close.")).toBeInTheDocument();
   });
 
   // ── the production gate ────────────────────────────────────────────────────
@@ -148,8 +167,8 @@ describe("ErrorMessages list", () => {
     const panels = screen.getAllByRole("alert");
 
     expect(panels).toHaveLength(2);
-    expect(panels[0]).toHaveTextContent("<Header> is missing a required prop: menu");
-    expect(panels[1]).toHaveTextContent("<Header> is missing a required prop: updateMenu");
+    expect(panels[0]).toHaveTextContent("<Header> is missing the required prop menu");
+    expect(panels[1]).toHaveTextContent("<Header> is missing the required prop updateMenu");
   });
 
   it("forwards isDev to every panel", () => {
@@ -161,7 +180,7 @@ describe("ErrorMessages list", () => {
   it("preserves an error's own code instead of forcing missingProps", () => {
     render(<ErrorMessages errors={[{ ...errors[0], code: "iconNotFound" }]} component="Header" />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("not in the registry");
+    expect(screen.getByRole("alert")).toHaveTextContent("menu undefined is not a registered icon key");
   });
 
   // ── first open, rest collapsed ─────────────────────────────────────────────
@@ -180,7 +199,7 @@ describe("ErrorMessages list", () => {
 
     // A collapsed panel is not a silent one: the reader still gets the whole two-line
     // diagnosis, which is the point of leading with received/expected.
-    expect(collapsed).toHaveTextContent("<Header> is missing a required prop: updateMenu");
+    expect(collapsed).toHaveTextContent("<Header> is missing the required prop updateMenu");
     expect(collapsed).toHaveTextContent("received");
     expect(collapsed).toHaveTextContent("undefined");
   });
@@ -199,16 +218,15 @@ describe("components route their own failures through the panel", () => {
     // @ts-expect-error deliberately omitting the required prop, which is the case under test
     render(<Hero />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("<Hero> is missing a required prop: hero");
+    expect(screen.getByRole("alert")).toHaveTextContent("<Hero> is missing the required prop hero");
   });
 
   it("IconButton reports the failed key and lists the registered ones", () => {
     render(<IconButton icon={{ icon: "definitely-not-registered" }} />);
     const panel = screen.getByRole("alert");
 
-    expect(panel).toHaveTextContent("<IconButton> was given an icon key that is not in the registry");
-    expect(panel).toHaveTextContent('"definitely-not-registered"');
-    expect(panel).toHaveTextContent(/Currently registered keys:/);
+    expect(panel).toHaveTextContent('<IconButton> icon.icon "definitely-not-registered" is not a registered icon key');
+    expect(panel).toHaveTextContent(/Registered keys:/);
   });
 
   it("IconButton no longer leaks a bare paragraph past the dev gate", () => {
@@ -247,7 +265,7 @@ describe("formatReceived", () => {
 });
 
 describe("buildErrorReport", () => {
-  it("omits the prop suffix for codes that already name their prop", () => {
+  it("reads a code whose template names its own prop as one sentence", () => {
     const report = buildErrorReport({
       code: "missingInitialValues",
       prop: "initialValues",
@@ -267,7 +285,127 @@ describe("buildErrorReport", () => {
   it("stays useful when no component name was passed at all", () => {
     const report = buildErrorReport({ code: "missingProps", prop: "data", value: undefined });
 
-    expect(report.headline).toBe("A nexious-library component is missing a required prop: data");
+    expect(report.headline).toBe("A nexious-library component is missing the required prop data");
     expect(report.hasSpec).toBe(false);
+  });
+});
+
+describe("buildErrorReport headlines", () => {
+  it("names the failed icon key in quotes instead of ending on the prop path", () => {
+    const report = buildErrorReport({ code: "iconNotFound", prop: "icon.icon", value: "chek", component: "IconButton" });
+
+    expect(report.headline).toBe('<IconButton> icon.icon "chek" is not a registered icon key');
+  });
+
+  it("gives an unknown code a sentence instead of printing the raw code", () => {
+    const report = buildErrorReport({ code: "missingPropz", prop: "data", value: undefined, component: "Hero" });
+
+    expect(report.headline).toBe("<Hero> has an invalid value for the prop data");
+    expect(report.headline).not.toContain("missingPropz");
+  });
+});
+
+describe("the console half of the report", () => {
+  const heroError = { code: "missingProps", prop: "hero", value: undefined, component: "Hero" };
+
+  it("warns the diagnosis once, then opens a collapsed group with the detail", () => {
+    render(<ErrorMessage error={heroError} />);
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    const warning = warnSpy.mock.calls[0][0] as string;
+    expect(warning.startsWith("[nexious-library] <Hero> is missing the required prop hero")).toBe(true);
+    expect(warning).toContain("received   undefined");
+    expect(warning).toContain("expected   AssetProps");
+    expect(warning).toContain("shape      {");
+    expect(warning).toContain("Docs: https://www.companyuno.com/docs/hero");
+    expect(groupSpy).toHaveBeenCalledWith("How Hero works");
+    expect(logSpy.mock.calls[0][0]).toContain("Working example:");
+    expect(groupEndSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("prints one report for many panels with the same mistake, and still renders every panel", () => {
+    render(
+      <>
+        <ErrorMessage error={heroError} />
+        <ErrorMessage error={heroError} />
+        <ErrorMessage error={heroError} />
+      </>
+    );
+
+    expect(screen.getAllByRole("alert")).toHaveLength(3);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("prints again for a different received value", () => {
+    render(
+      <>
+        <ErrorMessage error={heroError} />
+        <ErrorMessage error={{ ...heroError, value: "/banner.jpg" }} />
+      </>
+    );
+
+    expect(warnSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("prints a new mistake from the same panel after a re-render", () => {
+    const { rerender } = render(<ErrorMessage error={heroError} />);
+    rerender(<ErrorMessage error={{ ...heroError, value: "/banner.jpg" }} />);
+
+    expect(warnSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("prints nothing when the panel is off", () => {
+    render(<ErrorMessage error={heroError} isDev={false} />);
+    setDevMode(false);
+    render(<ErrorMessage error={{ ...heroError, value: "x" }} />);
+
+    expect(warnSpy).not.toHaveBeenCalled();
+    expect(groupSpy).not.toHaveBeenCalled();
+  });
+
+  it("keeps a function type and its example shape on separate lines", () => {
+    const warning = formatReportWarning(
+      buildErrorReport({ code: "missingProps", prop: "updateMenu", value: undefined, component: "Header" })
+    );
+
+    expect(warning).toContain("expected   (e: MenuProp) => void\n  shape      (entry) => navigate(entry.link)");
+  });
+
+  it("has no detail group for a component with no spec and no hint", () => {
+    const report = buildErrorReport({ code: "missingProps", prop: "thing", value: undefined, component: "NotSpecced" });
+
+    expect(formatReportDetail(report)).toBe("");
+  });
+});
+
+describe("the registered icon key hint", () => {
+  const hintOf = () => screen.getByRole("alert").textContent || "";
+
+  it("leaves out the internal digit keys and lists the rest alphabetically", () => {
+    render(<IconButton icon={{ icon: "definitely-not-registered" }} />);
+    const listed = hintOf().split("Registered keys: ")[1].split(/, and \d+ more|\./)[0].split(", ");
+
+    expect(listed[0]).not.toMatch(/^\d$/);
+    expect(listed).toEqual([...listed].sort((a, b) => a.localeCompare(b)));
+    expect(hintOf()).not.toContain("Did you mean");
+  });
+
+  it("suggests the nearest key for a typo", () => {
+    render(<IconButton icon={{ icon: "chek" }} />);
+
+    expect(hintOf()).toContain('Did you mean "check"?');
+  });
+
+  it("suggests the key a different casing meant", () => {
+    render(<IconButton icon={{ icon: "CLOSE" }} />);
+
+    expect(hintOf()).toContain('Did you mean "close"?');
+  });
+
+  it("puts a consumer key into the same sorted list", () => {
+    registerIcons({ aardvark: () => null });
+    render(<IconButton icon={{ icon: "zzz-unknown" }} />);
+
+    expect(hintOf()).toContain("Registered keys: aardvark,");
   });
 });

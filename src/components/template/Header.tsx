@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BurgerButton, ErrorMessages, Logo } from "@nxs-molecules";
 import { Navbar } from "@nxs-organism";
 import { useRequiredProps } from "@nxs-utils/hooks/useRequiredProps";
+import { devWarn } from "@nxs-utils/app/devWarn";
 import type { HeaderProps, MenuProp } from "nxs-navigation";
 
 /**
@@ -39,6 +40,18 @@ const Header: React.FC<HeaderProps> = (props) => {
   const [isClose, setClose] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
+  // updateMenu is typed as required, but a JS caller or a loosely typed wrapper can still omit it.
+  // The header stays useful without it (logo, menu, theme), so warn instead of replacing it.
+  const hasMenuEntries = !!menu && menu.length > 0;
+  useEffect(() => {
+    if (!hasMenuEntries || typeof updateMenu === "function") return;
+    devWarn(
+      "Header",
+      "has a menu but no updateMenu, so a click on a menu entry closes the menu and navigates nowhere. Pass updateMenu={(entry) => navigate(entry.link)}.",
+      { isDev }
+    );
+  }, [hasMenuEntries, updateMenu, isDev]);
+
   useEffect(() => {
     const handler = () => setClose(true);
     document.addEventListener("animationend", handler, true);
@@ -57,7 +70,9 @@ const Header: React.FC<HeaderProps> = (props) => {
 
   const handleClick = (e: MenuProp) => {
     setActive(!isActive);
-    updateMenu(e);
+    // Without updateMenu the click still toggles the menu; it used to throw
+    // "updateMenu is not a function" from inside the library.
+    if (typeof updateMenu === "function") updateMenu(e);
   };
   const handleHomeClick = () => {
     setActive(!isActive);

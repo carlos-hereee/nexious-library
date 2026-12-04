@@ -13,10 +13,13 @@ const PaginateForm: React.FC<PaginateFormProps> = (props) => {
   // key variables
   const [initialValues, setInitialValues] = useState<FormValueProps>();
   const [pageNumber, setPageNumber] = useState<number>(page || 0);
-  const current = paginate[pageNumber];
+  // `paginate` is required, but a caller can still pass nothing or [] at runtime. Every read
+  // above the guard below tolerates that, so the render reaches the dev panel instead of
+  // crashing on `paginate[0]` with a TypeError that names nothing.
+  const current = paginate?.[pageNumber];
   // formId is optional on a standalone Form, but PaginateForm uses it to key each
   // page's submitted values, so fall back to the page index when a form omits it.
-  const formOrder = order || paginate.map((f, i) => f.formId ?? String(i));
+  const formOrder = order || (paginate ?? []).map((f, i) => f.formId ?? String(i));
   // const total = formOrder.length;
   const formId = current?.formId ?? String(pageNumber);
   const onViewPreview = current?.onViewPreview;
@@ -34,10 +37,10 @@ const PaginateForm: React.FC<PaginateFormProps> = (props) => {
   const previewLabel = current?.previewLabel;
 
   useEffect(() => {
-    if (pageNumber >= 0) {
-      if (setNewPage) setNewPage(pageNumber);
-      setInitialValues(paginate[pageNumber].initialValues);
-    }
+    const activePage = paginate?.[pageNumber];
+    if (pageNumber < 0 || !activePage) return;
+    if (setNewPage) setNewPage(pageNumber);
+    setInitialValues(activePage.initialValues);
   }, [pageNumber, paginate]);
 
   const handlePageClick = (nextPage: number) => {

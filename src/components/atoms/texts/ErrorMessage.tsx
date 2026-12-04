@@ -1,6 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { resolveDevMode } from "@nxs-utils/app/devMode";
-import { buildErrorReport, formatReportForConsole } from "@nxs-utils/app/buildErrorReport";
+import {
+  buildErrorReport,
+  formatReportDetail,
+  formatReportDetailTitle,
+  formatReportWarning,
+} from "@nxs-utils/app/buildErrorReport";
+import { claimDevReport } from "@nxs-utils/app/devWarn";
 import { nextPanelId, registerPanel, unregisterPanel, isFirstPanel } from "@nxs-utils/app/devPanelRegistry";
 import type { DevErrorMessageProps, ErrorMessageProps } from "nxs-errors";
 
@@ -18,8 +24,10 @@ import type { DevErrorMessageProps, ErrorMessageProps } from "nxs-errors";
 // red-bordered card now and the recognizability rests on the cheap half of the old idea
 // instead: the monospace face, the three terminal dots and the "dev only" origin line. That
 // half was always the part doing the work. The shared report matters just as much: the panel
-// and the console.warn render from ONE report with the same two leading lines, so the two can
-// never describe the same mistake differently.
+// and the console.warn render from ONE report with the same leading lines, so the two can
+// never describe the same mistake differently. The console prints each mistake ONCE per page
+// load (claimDevReport), however many panels repeat it: one console.warn with the diagnosis,
+// then a collapsed group with the teaching detail.
 //
 // PRODUCTION: nothing below renders unless dev mode resolves true (prop > setDevMode > NODE_ENV),
 // because a diagnostic in front of a real user is worse than the missing component.
@@ -38,9 +46,6 @@ const DevErrorPanel = ({ error, isDev }: DevErrorMessageProps) => {
   const [isOpen, setOpen] = useState(false);
   const panelId = useRef<number>();
   if (panelId.current === undefined) panelId.current = nextPanelId();
-  // Ref-gated so a re-render (or React 18 StrictMode's double effect) does not log the
-  // same mistake twice and make one error look like two.
-  const hasLogged = useRef(false);
 
   useLayoutEffect(() => {
     if (!showPanel) return undefined;
@@ -50,12 +55,22 @@ const DevErrorPanel = ({ error, isDev }: DevErrorMessageProps) => {
     return () => unregisterPanel(id);
   }, [showPanel]);
 
+  // Keyed on the mistake, not the instance: a re-render, StrictMode's double effect, a remount
+  // or twenty instances of the same mistake print once, and a NEW mistake in this same panel
+  // prints again (the old per instance ref never logged a second mistake).
   useEffect(() => {
-    if (!showPanel || hasLogged.current) return;
-    hasLogged.current = true;
-    // eslint-disable-next-line no-console
-    console.warn(formatReportForConsole(report));
-  }, [showPanel, report.headline]);
+    if (!showPanel || !claimDevReport(report.dedupeKey)) return;
+    /* eslint-disable no-console */
+    console.warn(formatReportWarning(report));
+    const detail = formatReportDetail(report);
+    if (detail) {
+      console.groupCollapsed(formatReportDetailTitle(report));
+      console.log(detail);
+      console.groupEnd();
+    }
+    /* eslint-enable no-console */
+    // `report` is rebuilt every render; dedupeKey is its identity for logging purposes.
+  }, [showPanel, report.dedupeKey]);
 
   useEffect(() => {
     if (!copied) return undefined;

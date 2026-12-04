@@ -77,7 +77,7 @@ const IconButton: React.FC<IconButtonProps> = (props) => {
           prop: "icon.icon",
           value: icon.icon,
           component: "IconButton",
-          hint: registeredKeysHint(),
+          hint: registeredKeysHint(icon.icon),
         }}
       />
     );

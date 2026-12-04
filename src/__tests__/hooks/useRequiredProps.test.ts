@@ -85,3 +85,18 @@ describe("useRequiredProps", () => {
     expect(result.current.errors[0].name).toBe("email");
   });
 });
+
+describe("useRequiredProps on the first render", () => {
+  // The errors used to arrive from an effect, one render late, so a component reading the
+  // missing prop on its first render crashed before its panel could show (2026-12 item 428).
+  it("is already red, with its errors, on the very first render", () => {
+    const seen: string[] = [];
+    renderHook(() => {
+      const result = useRequiredProps({ paginate: undefined });
+      seen.push(`${result.lightColor}:${result.errors.map((error) => error.prop).join(",")}`);
+      return result;
+    });
+
+    expect(seen[0]).toBe("red:paginate");
+  });
+});

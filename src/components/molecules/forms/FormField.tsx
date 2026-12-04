@@ -2,6 +2,7 @@ import { Button, ButtonCancel } from "@nxs-atoms";
 import type { FormFieldProps } from "nxs-form";
 import { Loading } from "@nxs-molecules";
 import { EntryFieldContext, buildEntryFieldScope } from "@nxs-utils/form/entryFieldContext";
+import { devWarn } from "@nxs-utils/app/devWarn";
 import Field from "./Field";
 import EntryNavigator from "./EntryNavigator";
 
@@ -14,10 +15,13 @@ const FormField = (props: FormFieldProps) => {
     const { onMultiplyClick, handleChange, onRemovalClick, setActiveEntry, setConfirmRemovals } = props;
     // Degrade gracefully instead of throwing. A throw on the render path crashes the whole
     // consumer subtree (the library ships no error boundary), so a missing entry config
-    // would white-screen the form. This mirrors the deliberate fix in Form.tsx (a throw was
-    // replaced with console.error + bail) and the existing `return <Loading />` two lines down.
+    // would white-screen the form. This mirrors Form.tsx (a dev warning and a bail instead of a
+    // throw) and the existing `return <Loading />` a few lines down.
     if (!activeEntry) {
-      console.error("FormField: activeEntry is required for entry/multiply fields");
+      devWarn(
+        "FormField",
+        `entry field "${name}" has no activeEntry, so it shows a loading state until one is set. Form passes activeEntry for entry and multiply groups.`
+      );
       return <Loading />;
     }
     const targetEntry = entries[activeEntry];
@@ -28,7 +32,10 @@ const FormField = (props: FormFieldProps) => {
     // groupName drives the entry switcher and removal callbacks; without it the group cannot
     // render, so bail to the loading state rather than throw.
     if (!groupName) {
-      console.error("FormField: groupName is required for entry/multiply fields");
+      devWarn(
+        "FormField",
+        `entry group "${activeEntry}" has no groupName on its first entry, so the group cannot render and shows a loading state.`
+      );
       return <Loading />;
     }
     // onMultiply / canMultiply / canRemove are optional capabilities, the JSX below already

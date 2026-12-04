@@ -26,7 +26,7 @@ const Icon: React.FC<IconProps> = (props) => {
     return (
       <ErrorMessage
         isDev={isDev}
-        error={{ code, prop: "icon", value: icon, component: "Icon", hint: registeredKeysHint() }}
+        error={{ code, prop: "icon", value: icon, component: "Icon", hint: registeredKeysHint(icon) }}
       />
     );
   }

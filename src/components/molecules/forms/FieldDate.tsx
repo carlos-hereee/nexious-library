@@ -3,6 +3,7 @@ import type { FieldDateProps } from "nxs-form";
 import type { CalendarDayProp, CalendarPEventDay } from "nxs-calendar";
 import Calendar from "@nxs-template/Calendar";
 import { useFieldDomId } from "@nxs-utils/hooks/useFieldDomId";
+import { devWarn } from "@nxs-utils/app/devWarn";
 
 /**
  * FieldDate
@@ -62,7 +63,12 @@ const FieldDate: React.FC<FieldDateProps> = (props) => {
   }, [isOpen]);
 
   if (!onChange) {
-    console.error("FieldDate: onChange is required");
+    // Render-body call on purpose: this branch returns before any effect could run, and
+    // devWarn's dedupe keeps re-renders from printing it again.
+    devWarn(
+      "FieldDate",
+      `field "${name}" has no onChange, so it renders nothing. Form passes onChange for you; a standalone FieldDate needs onChange={(value) => ...}.`
+    );
     return null;
   }
 

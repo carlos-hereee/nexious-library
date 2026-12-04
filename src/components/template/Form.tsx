@@ -17,6 +17,7 @@ import type { OnchangeProps } from "custom-props";
 import { ErrorMessage } from "@nxs-atoms";
 import { scrollToError } from "@nxs-utils/app/scrollToElement";
 import { useScroll } from "@nxs-utils/hooks/useScroll";
+import { devWarn } from "@nxs-utils/app/devWarn";
 import { buildNxsButtonClass } from "../../@types/Variant";
 
 // The preview control is a secondary nxs-btn beside Cancel (2026-11 item 337); the legacy btn-main
@@ -211,7 +212,12 @@ const Form: React.FC<FormProps> = (props: FormProps) => {
       // BUG WAS HERE: throwing inside useEffect crashes the entire component tree with no
       // recovery path. Log the error and bail gracefully instead.
       if (!onSubmit) {
-        console.error("Form: onSubmit prop is required to handle form submission.");
+        const formLabel = formId ? `form "${formId}"` : "this form";
+        devWarn(
+          "Form",
+          `${formLabel} passed validation with no onSubmit, so the values were dropped. Pass onSubmit={(values) => ...}.`,
+          { isDev }
+        );
         setStatus(null);
         return;
       }

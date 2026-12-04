@@ -2,6 +2,7 @@ import { Icon } from "@nxs-atoms";
 import CancelDialog from "@nxs-organism/card/CancelDialog";
 import type { ButtonProps } from "nxs-button";
 import { useEffect, useState } from "react";
+import { devWarn } from "@nxs-utils/app/devWarn";
 import Button from "./Button";
 import { buildNxsButtonClass } from "../../../@types/Variant";
 
@@ -21,15 +22,27 @@ const ButtonCancel: React.FC<ButtonProps> = (props) => {
   }, [confirmSubmit, show]);
 
   if (show) {
+    // Both handlers degrade instead of throwing: a throw from a click handler escapes React as an
+    // uncaught error that names nothing, and Form and FormField already log and degrade instead.
     const handleConfirm = () => {
-      // require key variable
-      if (!onClick) throw Error("onClick is required");
+      if (!onClick) {
+        devWarn(
+          "ButtonCancel",
+          'toggled "Do not show again" with no onClick, so nothing ran. With confirmSubmit set, the toggle in the dialog calls onClick.'
+        );
+        return;
+      }
       onClick();
     };
     const handleSubmit = () => {
-      // require key variable
-      if (!onSubmit) throw Error("onSubmit is required");
       setShow(false);
+      if (!onSubmit) {
+        devWarn(
+          "ButtonCancel",
+          "confirmed its dialog with no onSubmit, so the dialog closed and nothing ran. With confirmSubmit set, the confirm button calls onSubmit."
+        );
+        return;
+      }
       onSubmit();
     };
     return (

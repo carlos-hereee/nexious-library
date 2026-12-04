@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 import { render, screen, fireEvent } from "@testing-library/react";
 import FieldTime from "@nxs-molecules/forms/FieldTime";
 import { to24Hour, toWireTime } from "@nxs-utils/form/time";
+import { resetDevWarnings } from "@nxs-utils/app/devWarn";
 
 describe("time conversion at the wire boundary", () => {
   it("round-trips every hour of the clock", () => {
@@ -83,9 +84,12 @@ describe("FieldTime is one control", () => {
   });
 
   it("does not throw when onChange is missing", () => {
-    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const spy = jest.spyOn(console, "warn").mockImplementation(() => {});
     expect(() => render(<FieldTime name="opens" value="9:00 AM" />)).not.toThrow();
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(
+      '[nexious-library] <FieldTime> field "opens" has no onChange, so it renders nothing. Form passes onChange for you; a standalone FieldTime needs onChange={(value) => ...}.'
+    );
     spy.mockRestore();
+    resetDevWarnings();
   });
 });

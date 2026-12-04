@@ -1,6 +1,7 @@
 import { IconButton } from "@nxs-molecules/index";
 import type { CopyToClipboardProps } from "nxs-button";
 import { useEffect, useState } from "react";
+import { devWarn } from "@nxs-utils/app/devWarn";
 import { buildNxsButtonClass } from "../../../@types/Variant";
 
 // IconButton takes its look as a class string, so the secondary nxs-btn (2026-11 item 337) is
@@ -22,15 +23,21 @@ const CopyButton = ({ data, label }: CopyToClipboardProps) => {
     // reject when blocked. Only flip to the success state (which drives the aria-live
     // "Copied to clipboard" announcement) when the write actually resolves, so screen
     // readers are never told a copy succeeded that did not.
+    // Both failures are dev warnings only: a production console line helps no one, and the user
+    // facing feedback for a failed copy is a separate gap (logged in TECH_DEBT).
     if (!navigator.clipboard) {
-      console.error("CopyButton: clipboard API unavailable (insecure origin?)");
+      devWarn(
+        "CopyButton",
+        "could not copy: navigator.clipboard is undefined on this page. The Clipboard API needs a secure context (HTTPS or localhost)."
+      );
       return;
     }
     try {
       await navigator.clipboard.writeText(data);
       setCopy(true);
-    } catch {
-      console.error("CopyButton: clipboard write was blocked or failed");
+    } catch (error) {
+      const reason = error instanceof Error ? error.name : "unknown error";
+      devWarn("CopyButton", `could not copy: the browser refused the clipboard write (${reason}).`);
     }
   };
   return (

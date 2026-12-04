@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ErrorMessage } from "@nxs-atoms";
 
 export interface CountDownLabels {
   months?: string;
@@ -14,6 +15,8 @@ interface CountDownProps {
   heading?: string;
   labels?: CountDownLabels;
   className?: string;
+  // See HeroProps.isDev, overrides dev-panel visibility for this component.
+  isDev?: boolean;
 }
 
 const defaultLabels: CountDownLabels = {
@@ -25,7 +28,7 @@ const defaultLabels: CountDownLabels = {
   seconds: "seconds",
 };
 
-const CountDown = ({ targetDate, heading, labels, className }: CountDownProps) => {
+const CountDown = ({ targetDate, heading, labels, className, isDev }: CountDownProps) => {
   const [countdown, setCountdown] = useState({ weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0, months: 0 });
   const l = { ...defaultLabels, ...labels };
 
@@ -64,7 +67,16 @@ const CountDown = ({ targetDate, heading, labels, className }: CountDownProps) =
     return () => clearInterval(intervalId);
   }, [targetDate]);
 
-  if (!targetDate) return <h1 className="required">TARGET DATE NOT SET</h1>;
+  // A missing date is a developer mistake, so it gets the dev panel (nothing in production)
+  // rather than the old "TARGET DATE NOT SET" heading, which end users saw.
+  if (!targetDate) {
+    return (
+      <ErrorMessage
+        isDev={isDev}
+        error={{ code: "missingProps", prop: "targetDate", value: targetDate, component: "CountDown" }}
+      />
+    );
+  }
   return (
     <div className={`container countdown-banner${className ? ` ${className}` : ""}`}>
       {heading && <h2 className="heading text-center">{heading}</h2>}

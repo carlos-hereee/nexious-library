@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { RequiredTypesProps, ErrorMessageProp, LightSystem } from "nxs-errors";
+
+// Which required props a component is missing, ready for <ErrorMessages>. Header and PaginateForm
+// call it; it is internal and not exported from the package.
+//
+// WHY IT DERIVES DURING RENDER: it used to fill state from an effect, so the FIRST render was
+// always "green". A component that reads a required prop on that first render (PaginateForm
+// indexes `paginate[page]`) crashed with a bare TypeError before its panel could ever show.
+// Computing the list in render means the guard sees the truth on the first pass.
 
 // A required prop counts as "missing" when it is undefined, null, or empty
 // (empty string, empty array, empty object). Booleans and the number 0 are
@@ -13,41 +21,24 @@ const isMissingValue = (value: unknown): boolean => {
   return false;
 };
 
-export const useRequiredProps = (props: RequiredTypesProps) => {
-  const [lightColor, setLightColor] = useState<LightSystem>("green");
-  const [errors, setErrors] = useState<ErrorMessageProp[]>([]);
-
-  // The set of currently-missing prop names, as a stable primitive. This is the effect's
-  // dependency because `props` is a fresh object literal on every render: depending on it
-  // directly would re-run the effect forever (each run setStates, which re-renders, which
-  // builds a new object). Depending on the DERIVED signature instead means the effect runs
-  // exactly when the missing set actually changes.
-  const missingProps = useMemo(() => Object.keys(props).filter((key) => isMissingValue(props[key])), [props]);
+export const useRequiredProps = (props: RequiredTypesProps): { lightColor: LightSystem; errors: ErrorMessageProp[] } => {
+  // Cheap enough to run every render. `props` is a fresh object literal each time, so it cannot
+  // be a memo dependency; the joined name list is the stable identity of "what is missing".
+  const missingProps = Object.keys(props).filter((key) => isMissingValue(props[key]));
   const signature = missingProps.join("|");
 
-  useEffect(() => {
-    // Re-derive from scratch rather than patching the previous list. This is what makes the
-    // panel CLEAR when the reader fixes the prop and hot-reloads; the effect previously ran
-    // once on mount ([] deps), so a corrected prop kept showing the stale error and the fix
-    // looked like it had not worked.
-    if (!missingProps.length) {
-      setLightColor("green");
-      setErrors([]);
-      return;
-    }
-    setLightColor("red");
-    setErrors(
+  const errors = useMemo(
+    () =>
       missingProps.map((name) => ({
         prop: name,
         code: "missingProps",
         value: props[name],
         name,
-      }))
-    );
-    // `props` is intentionally absent: `signature` is its meaningful projection (see above),
-    // and adding the object literal back would restore the infinite render loop.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature]);
+      })),
+    // `props` and `missingProps` are rebuilt every render; `signature` is their meaningful
+    // projection, so the array (and the panels keyed on it) stays stable while nothing changes.
+    [signature]
+  );
 
-  return { lightColor, errors, setErrors, setLightColor };
+  return { lightColor: errors.length ? "red" : "green", errors };
 };

@@ -240,7 +240,7 @@ export const COMPONENT_SPECS: ComponentSpecMap = {
     example: '<Header menu={[{ name: "home", link: "/" }]} updateMenu={(e) => navigate(e.link)} logo={logo} />',
     fixes: [
       "Menu built from a route config? Map it to MenuProp objects first; raw route records will not have `name`.",
-      "An empty array counts as missing. Render the header only once the menu is built.",
+      "An absent menu replaces the header with this panel. An empty array is valid and renders a logo only header.",
     ],
   },
   PaginateForm: {
@@ -274,13 +274,36 @@ export const COMPONENT_SPECS: ComponentSpecMap = {
         type: "ErrorMessageProp[]",
         required: true,
         shape: "[{ name, prop, code, value? }]",
-        description: "The errors to render, normally the `errors` array returned by the useRequiredProps hook.",
+        description:
+          "The errors to render, one panel each. Build one entry per missing prop: `name` keys the panel, `prop` names it in the headline, `code` picks the sentence, `value` is what you received.",
       },
     ],
-    example: '<ErrorMessages errors={errors} component="MyComponent" />',
+    example:
+      '<ErrorMessages\n  component="MyComponent"\n  errors={[{ name: "menu", prop: "menu", code: "missingProps", value: menu }]}\n/>',
     fixes: [
       "Pass `component` too, or each panel has no component name to show and the message gets vaguer.",
-      "Building the array by hand? Prefer useRequiredProps(props), which produces the right shape and re-checks on change.",
+      "Rendering this from your own component? Return it from the guard clause before any code that reads the missing prop, or that code throws first and the panel never shows.",
+    ],
+  },
+  CountDown: {
+    docsSlug: "count-down",
+    summary:
+      "Counts down to one moment, ticking every second, and shows months, weeks, days, hours, minutes and seconds with overridable unit labels.",
+    importStatement: 'import { CountDown } from "nexious-library";',
+    props: [
+      {
+        name: "targetDate",
+        type: "Date",
+        required: true,
+        shape: 'new Date("2027-01-01T00:00:00")',
+        description:
+          "The moment to count down to, as a Date instance. CountDown reads it with getTime(), so a string or a timestamp number will not work. A date in the past shows zero.",
+      },
+    ],
+    example: '<CountDown targetDate={new Date("2027-01-01T00:00:00")} heading="Launch in" />',
+    fixes: [
+      "Passing a date string from your API? Wrap it first: targetDate={new Date(launch.startsAt)}.",
+      "Date still loading? Render <Loading /> until it resolves, or CountDown mounts with an undefined targetDate.",
     ],
   },
 };
