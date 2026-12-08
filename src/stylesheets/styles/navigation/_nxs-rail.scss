@@ -119,7 +119,8 @@
 
 // The compact layout: the rail becomes a horizontal strip pinned above the body. Overlines and
 // labels hide visually (labels stay in the accessibility tree), the active rail moves to the
-// bottom edge, and the strip scrolls inside itself so the page never scrolls sideways.
+// bottom edge, and the icons wrap onto a second row when they do not fit, so neither the strip
+// nor the page ever scrolls sideways (root CLAUDE.md rule 24).
 @include mixins.devices(tablet) {
   .nxs-rail {
     top: 0;
@@ -139,7 +140,7 @@
   }
   .nxs-rail-list {
     flex-direction: row;
-    overflow-x: auto;
+    flex-wrap: wrap;
     gap: 0;
   }
   .nxs-rail-overline {

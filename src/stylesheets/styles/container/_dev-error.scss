@@ -121,10 +121,12 @@
   background-color: var(--surface);
   border-radius: var(--radius-small);
   padding: var(--space-extra-small) var(--space-small);
-  // A long union type must scroll in its own box, never widen the panel.
+  // A long union type wraps inside its box, never widens the panel and never scrolls sideways
+  // (rule 24). pre-wrap keeps the type's own line breaks and indentation; anywhere lets an
+  // unbroken union like "a"|"b"|"c" break between members.
   max-width: 100%;
-  overflow-x: auto;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 // ── Collapsible detail ──
@@ -248,10 +250,11 @@
   border-radius: var(--radius-medium);
   padding: var(--space-small) var(--space-medium-small);
   margin: var(--space-extra-small) 0 0;
-  // Snippets are multi-line and pre-formatted; scroll them rather than wrap, so the
-  // indentation a reader is about to copy stays truthful.
-  overflow-x: auto;
-  white-space: pre;
+  // Snippets are multi-line and pre-formatted. pre-wrap keeps every line break and the
+  // indentation a reader is about to copy, and only soft wraps a line too long for the panel,
+  // because a sideways scroll is banned by rule 24 and copying a wrapped line copies it whole.
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: var(--text-extra-small);
 }
 

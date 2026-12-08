@@ -36,8 +36,10 @@ const MetricTile = ({ entry }: { entry: MetricRowEntry }) => {
 /**
  * Component: MetricRow
  *
- * A grid that fits as many tiles as the width allows (two on a phone), or one scrolling line with
- * `isScrollable`. A `trailing` node sits in the same band so a status tile aligns with the numbers.
+ * A grid that fits as many tiles as the width allows (two on a phone), or with `isScrollable` a
+ * wrapping band whose tiles share each row and drop to the next when they do not fit. The prop keeps
+ * its name for compatibility; the band no longer scrolls sideways (root CLAUDE.md rule 24). A
+ * `trailing` node sits in the same band so a status tile aligns with the numbers.
  * Named as a group only when the caller passes `ariaLabel`.
  */
 const MetricRow = ({ entries, trailing, isScrollable, ariaLabel, className }: MetricRowProps) => {

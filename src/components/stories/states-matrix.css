@@ -31,13 +31,14 @@
 }
 
 /* Rows are field types, columns are states. One grid so a height difference between any two
-   cells is visible as a misaligned row rather than something you have to measure. */
+   cells is visible as a misaligned row rather than something you have to measure. It no longer
+   scrolls inside itself (root CLAUDE.md rule 24): the matrix is a Storybook only review surface
+   read on a wide canvas, so a narrow canvas is widened to fit it rather than given a sideways bar. */
 .sb-matrix-grid {
   display: grid;
   grid-template-columns: max-content repeat(var(--sb-columns, 6), minmax(180px, 1fr));
   gap: var(--space-medium);
   align-items: start;
-  overflow-x: auto;
 }
 
 .sb-matrix-heading {

@@ -85,17 +85,17 @@
   gap: calc(var(--space-medium) + var(--space-stack-extra)) var(--space-medium);
   width: 100%;
 }
-// One line that scrolls sideways on a narrow screen (a plugin shell's metric strip).
+// The isScrollable band (the class keeps its name for compatibility, 2026-12 item 403 D12). It used
+// to hold every tile on one sideways scrolling line; rule 24 bans that, so it is now a wrapping band:
+// tiles share each row from a 9rem basis and drop to the next row when they do not fit. Unlike the
+// default grid it never forces two columns on a phone, so a five tile strip reads as evenly filled
+// rows. The tile's own min-width: 0 lets it shrink below the basis in a very narrow panel.
 .nxs-metric-row-scroll {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
+  flex-wrap: wrap;
 }
 .nxs-metric-row-scroll > .nxs-stat {
-  flex: 0 0 auto;
-  min-width: 9rem;
-  scroll-snap-align: start;
+  flex: 1 1 9rem;
 }
 
 @include mixins.devices(tablet) {

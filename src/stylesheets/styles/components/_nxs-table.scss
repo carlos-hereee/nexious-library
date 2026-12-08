@@ -1,4 +1,5 @@
 @use "../../vars/mixin/_index.scss" as mixins;
+@use "../../vars/variables/_index.scss" as variables;
 
 // ── nxs-table, the library's one data table ─────────────────────────────────────
 // Ported from nexious-client's `orders-table` block (shared/stylesheets/orders.css, 2026-11 item
@@ -10,11 +11,21 @@
 // The scroll region. Same two jobs as the reset's `.table-scroll`: a wide table scrolls here
 // instead of widening the page, and the height cap makes this box the scrollport the sticky
 // header pins to. min-width: 0 so a grid or flex parent cannot floor it at the table's width.
+//
+// Rule 24 exception: `overflow: auto` stays because this box is the sticky header's scrollport and
+// one axis cannot scroll here without the other (the reset's comment ②). The no sideways scroll
+// stylelint rule reads overflow-x and overflow-inline, not this shorthand, so no disable line.
+//
+// It is also the `nxs-table` size container the stacked layout below queries, so a stacked table
+// turns into cards whenever ITS box is narrow (a side panel on a desktop as well as a phone) and
+// never reaches this box's sideways scroll. Named, so the query cannot match a consumer's own
+// container such as the client's page-variant.
 .nxs-table-scroll {
   width: 100%;
   min-width: 0;
   max-height: 100vh;
   overflow: auto;
+  container: nxs-table / inline-size;
   @include mixins.focus-ring;
 }
 
@@ -166,8 +177,11 @@
 // them, so the stacked view there is not yet the same table to assistive technology; explicit
 // ARIA table roles on the markup are the fix, filed in TECH_DEBT. Each cell prints
 // its column's name from data-label, because a stacked cell with no header beside it is just an
-// unlabelled value. The client stacks at 720px; the library's nearest breakpoint is tablet.
-@include mixins.devices(tablet) {
+// unlabelled value. It switches on the table's own box (the nxs-table container on
+// .nxs-table-scroll) at the library's tablet width rather than on the viewport, so a table in a
+// narrow panel stacks too instead of scrolling sideways (root CLAUDE.md rule 24, 2026-12 item 403
+// D8). The client stacks at 720px; the library's nearest breakpoint is tablet.
+@container nxs-table (max-width: #{variables.$tablet}) {
   // clip, not display:none: a display:none header leaves the accessibility tree and takes the
   // column names the data-label text stands in for with it. No nowrap here (unlike .sr-only),
   // so the compiled sheet keeps its one deliberate unmarked clip (resilience.test.tsx).

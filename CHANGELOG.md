@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Nothing scrolls sideways any more (2026-12 item 403 Phase 4)
+
+A minor release: behavior a consumer can see changes, and no prop, class or export is removed or
+renamed.
+
+#### Changed
+
+- **`PillNav` wraps.** Pills that do not fit drop onto a second row instead of scrolling the strip
+  sideways. Every pill keeps its 44px tap floor and its inside focus ring; the strip takes the large
+  radius so a two row track does not bow into a stadium.
+- **`SectionedRail` on a compact screen wraps.** The icon strip above the body wraps onto a second
+  row instead of scrolling sideways.
+- **`EntryNavigator` wraps.** The gallery rail on a phone is rows of 64px thumbnails instead of a
+  swipeable strip, and the strip layout (every non gallery entry group) wraps its tiles onto new
+  rows, each tile as wide as its label needs.
+- **`MetricRow` with `isScrollable` is a wrapping band.** The prop keeps its name for compatibility;
+  its tiles now share each row from an even basis and drop to the next row, instead of holding one
+  line that scrolled sideways. The prop's doc comment says so.
+- **`Table` with `isStackedOnMobile` stacks by its own width.** The scroll box is now the
+  `nxs-table` size container and the stacked layout switches on it at the tablet width (770px)
+  instead of on the viewport, so a table in a narrow panel on a desktop turns into labelled cards
+  too. A stacked table you see at a desktop width in a narrow column is this change.
+- **The `ErrorMessage` dev panel wraps its code.** A long expected type and a code snippet keep
+  their own line breaks and indentation and soft wrap a line too long for the panel, instead of
+  scrolling sideways.
+
+#### Added
+
+- **`npm run lint:css` refuses a sideways scroller.** `declaration-property-value-disallowed-list`
+  rejects `overflow-x` and `overflow-inline` of `auto` or `scroll` and an x axis
+  `scroll-snap-type`. The Table's scroll box keeps `overflow: auto` (it is the sticky header's
+  scrollport) under a written exception, and the rule does not read that shorthand.
+
 ## [5.4.1] - 2026-12-03
 
 ### Developer error messages say what failed, once (2026-12 item 428)

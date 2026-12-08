@@ -59,16 +59,18 @@
   height: 1em;
 }
 
-// The route strip. Five links do not fit a phone, so the strip scrolls INSIDE itself (min-width: 0
-// lets a flex parent shrink it), every pill clears the 44px tap floor, and the focus ring is drawn
-// inside the pill because the scroll clips an outside ring on the first and last pill.
+// The route strip. Five links do not fit a phone, so the pills wrap onto a second row rather than
+// scroll sideways (root CLAUDE.md rule 24: no horizontal scroll bar). min-width: 0 lets a flex
+// parent shrink the strip. A pill radius on a two row track bows into a stadium that crowds the
+// corner pills, so the wrapping track takes the large radius instead. Every pill clears the 44px
+// tap floor, and the focus ring is drawn inside the pill because the pills sit one small gap apart
+// and an outside ring would paint over the neighbouring pill and the track's edge.
 .nxs-pill-nav {
   display: flex;
+  flex-wrap: wrap;
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  border-radius: var(--radius-large);
 }
 .nxs-pill-nav .nxs-pill-tab {
   flex: none;

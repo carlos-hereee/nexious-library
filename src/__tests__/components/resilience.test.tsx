@@ -88,6 +88,7 @@ const parseRules = (css: string): CssRule[] => {
 };
 
 let rules: CssRule[] = [];
+let compiledCss = "";
 const declarationsFor = (selector: string): string =>
   rules
     .filter((rule) => rule.selector === selector)
@@ -108,6 +109,7 @@ beforeAll(() => {
     [path.join(ROOT, "node_modules", "sass", "sass.js"), path.join("src", "stylesheets", "index.scss"), "--no-source-map"],
     { cwd: ROOT, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }
   );
+  compiledCss = css;
   rules = parseRules(css);
 });
 
@@ -161,6 +163,34 @@ describe("compiled stylesheet: long strings", () => {
 
     expect(declarations).toMatch(/overflow-wrap:\s*anywhere/);
     expect(declarations).not.toMatch(/white-space:\s*nowrap/);
+  });
+});
+
+// Root CLAUDE.md rule 24 bans a horizontal scroll bar. lint:css refuses a new one in the source;
+// these lock the two behaviors the library sweep (2026-12 item 403, Phase 4) put in its place, as
+// the shipped CSS rather than as a source pattern a refactor could move.
+describe("compiled stylesheet: no sideways scroll", () => {
+  // The Table's scroll box is the named size container its stacked layout queries, so a stacked
+  // table becomes cards whenever its own box is narrow, not only on a narrow viewport.
+  it("makes the Table scroll box the nxs-table container", () => {
+    expect(declarationsFor(".nxs-table-scroll")).toMatch(/container:\s*nxs-table\s*\/\s*inline-size/);
+  });
+
+  it("stacks the opted in Table by that container rather than by the viewport", () => {
+    expect(compiledCss).toMatch(/@container nxs-table \(max-width: [0-9.]+px\)\s*\{[^}]*\.nxs-table-stacked thead/);
+    expect(compiledCss).not.toMatch(/@media[^{]*\{\s*\.nxs-table-stacked thead/);
+  });
+
+  it.each([
+    [".nxs-pill-nav", /flex-wrap:\s*wrap/],
+    [".nxs-metric-row-scroll", /flex-wrap:\s*wrap/],
+    [".nxs-dev-error-code", /white-space:\s*pre-wrap/],
+    [".nxs-dev-error-shape", /white-space:\s*pre-wrap/],
+  ])("%s wraps instead of scrolling sideways", (selector, expected) => {
+    const declarations = declarationsFor(selector);
+
+    expect(declarations).toMatch(expected);
+    expect(declarations).not.toMatch(/overflow-x:\s*(auto|scroll)/);
   });
 });
 

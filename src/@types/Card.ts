@@ -417,7 +417,11 @@ export type MetricRowProps = {
   entries: readonly MetricRowEntry[];
   /** One trailing cell that is a status rather than a number, aligned with the tiles. */
   trailing?: React.ReactNode;
-  /** Keeps the tiles on one line and scrolls the band sideways on a narrow screen. */
+  /**
+   * Lays the tiles out as a wrapping band: they share each row from an even basis and drop to the
+   * next row when they do not fit, instead of the default grid's two columns on a phone. Named for
+   * the one line scrolling strip it used to be; it no longer scrolls sideways (rule 24).
+   */
   isScrollable?: boolean;
   /** Names the band as a group for assistive tech ("This month"). Optional. */
   ariaLabel?: string;

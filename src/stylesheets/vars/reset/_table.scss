@@ -15,13 +15,19 @@ table {
 // defaults to min-width:auto and inherits its content's minimum, so one wide table stretches
 // the whole shell. Scrolling it inside its own box is the fix.
 //
-// ② `overflow-x: auto` cannot be had on its own: per the CSS overflow spec, a `visible` on the
+// ② A horizontal `auto` overflow cannot be had on its own: per the CSS overflow spec, a `visible` on the
 // other axis computes to `auto` (and a `clip` computes to `hidden`), so this box is ALREADY a
 // vertical scrollport whether or not we ask for one. That matters because a scrollport is what
 // the sticky header below sticks to. Left uncapped the box never scrolls vertically, the header
 // never pins, and the sticky rule is inert. So the cap is what makes the feature real rather
 // than decorative. It bites only when a table is taller than the entire viewport, which is
 // exactly the case where losing the header hurts most.
+//
+// Rule 24 exception: this box keeps `overflow: auto` because it is the sticky header's scrollport
+// (② above), and the overflow spec gives no way to scroll one axis here without the other. The
+// shorthand is not what the no sideways scroll stylelint rule reads, so it needs no disable line.
+// A library Table that opts into stacking turns into labelled cards before its own box can scroll
+// sideways (_nxs-table.scss, the nxs-table container query).
 .table-scroll,
 .hours-of-operation-wrapper {
   width: 100%;
