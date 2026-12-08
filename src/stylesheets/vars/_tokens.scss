@@ -173,6 +173,26 @@
   --font-semibold: 600;
   --font-bold: 700;
 
+  // ── Display families ────────────────────────────────────────────────────────────
+  // The three families a tenant site's look sets its headlines in (2026-12 item 461, D9), as the
+  // owner approved them on 2026-12-08 (the catalog proposal's font map): self hosted Fontsource
+  // packages under the SIL Open Font License 1.1, imported by the client at weights 600 and 700
+  // only, the --type-section-title-weight and --type-hero-weight roles. The library declares no
+  // body family: every stack ends in var(--font-sans), which the client's vars.css declares (Inter
+  // first), so a family that fails to load falls back to the body type rather than a browser
+  // default. A generic keyword before that var() would end the stack early, so only a named face
+  // of the same kind may sit between them. Same in every theme, so no theme block redeclares them.
+  // Fraunces, a soft serif; Georgia keeps the serif shape on a desktop or iPhone that has not
+  // loaded it yet.
+  --font-display-serif: "Fraunces", Georgia, var(--font-sans);
+  // Outfit, a geometric sans; the body sans is already the nearest kind, so nothing sits between.
+  --font-display-geometric: "Outfit", var(--font-sans);
+  // Nunito, a rounded sans; the body sans is the nearest kind a device is sure to have.
+  --font-display-soft: "Nunito", var(--font-sans);
+  // The family a headline reads. The body family until a look points it at one of the three above
+  // (the client's look themes set it), so a page with no look keeps today's type.
+  --font-display: var(--font-sans);
+
   // ── Type roles ──────────────────────────────────────────────────────────────────
   // Type is set by ROLE (rule 24), so a heading says what it is and the three values that make
   // it a heading travel together; picking a raw size per component is how one page ended up with

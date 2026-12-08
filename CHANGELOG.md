@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Photo hero tokens and an Image fallback (2026-12 item 461 Phase 1, the steps that need no approval)
+### Photo hero tokens, display families and an Image fallback (2026-12 item 461 Phase 1)
 
-A minor release: three new tokens and one new optional prop. No prop, class or export is removed or
+A minor release: seven new tokens and one new optional prop. No prop, class or export is removed or
 renamed, and a consumer that passes no `fallbackSrc` renders exactly as before.
 
 #### Added
@@ -30,16 +30,29 @@ renamed, and a consumer that passes no `fallbackSrc` renders exactly as before.
   tries `fallbackSrc` once; when that fails too, or when it is absent or equal to the failed url, it
   shows its usual placeholder. It never loops, and the count starts over when `hero.url` changes.
   A missing `hero.url` still shows the placeholder straight away.
+- **New display family tokens** for a tenant site's headlines, the families the owner approved on
+  2026-12-08 (self hosted Fontsource packages under the SIL Open Font License 1.1, weights 600 and
+  700): `--font-display-serif` is `"Fraunces", Georgia, var(--font-sans)`,
+  `--font-display-geometric` is `"Outfit", var(--font-sans)` and `--font-display-soft` is
+  `"Nunito", var(--font-sans)`. `--font-display` is `var(--font-sans)` until a consumer points it
+  at one of the three. The library declares no `--font-sans` and loads no font file: the consumer
+  declares the body stack and imports the families, and a consumer that declares no `--font-sans`
+  gets no family from these tokens. Web only: native code loads a font by family name, so they
+  have no native mirror.
 
 #### Accessibility
 
 - **White text on `--hero-scrim` measures 6.20:1 over pure white,** the lightest pixel any photo
   can have, so it clears 1.4.3 AA over every photo. `contrast.test.ts` pins it in every theme.
+- **It also clears AA over the lightest approved photo of each of the ten looks,** measured as
+  the photo's average color at its display crop and pinned at approval; the closest is the
+  community look at about 9:1. A lighter photo added later updates that table.
 
 #### Mirror note
 
 - A consumer that mirrors the library tokens and checks them for parity copies the three new
-  tokens (and the three hero role values) with equal values, or lists them as library internal.
+  tokens (and the three hero role values) and the four display family tokens with equal values,
+  or lists them as library internal.
 
 ## [5.5.0-next.0] - 2026-12-08
 

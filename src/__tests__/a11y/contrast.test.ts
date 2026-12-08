@@ -449,3 +449,37 @@ describe.each(allThemes)("photo hero scrim: %s theme", (theme) => {
     expect(ratio).toBeGreaterThanOrEqual(BODY_TEXT_AA);
   });
 });
+
+// ── The lightest approved photo per look (2026-12 item 461, Phase 1) ─────────────────────────────
+// Pure white above is the bound no photo can beat; this is the real case. Each row is the lightest
+// photo the owner approved for a look on 2026-12-08: the mean sRGB of every pixel of the photo at
+// its display crop (hero 16:9 or card 3:2) fetched from images.unsplash.com, and "lightest" is the
+// highest relative luminance of that mean. Measured by the /afk orchestrator and pinned at approval
+// time: a photo added later that is lighter than its look's row must replace that row here.
+const LIGHTEST_APPROVED_PHOTO_BY_LOOK: ReadonlyArray<{ look: string; photo: string; average: string }> = [
+  { look: "general", photo: "1572021335469-31706a17aaef (card)", average: "rgb(167, 151, 137)" },
+  { look: "fitness", photo: "1518611012118-696072aa579a (card)", average: "rgb(166, 154, 154)" },
+  { look: "food", photo: "1757609907613-57c5ad21f12a (hero)", average: "rgb(157, 134, 104)" },
+  { look: "beauty", photo: "1633681926022-84c23e8cb2d6 (hero)", average: "rgb(148, 150, 148)" },
+  { look: "creative", photo: "1758613655023-542a34a26752 (hero)", average: "rgb(162, 162, 163)" },
+  { look: "education", photo: "1580894732444-8ecded7900cd (card)", average: "rgb(175, 164, 158)" },
+  { look: "gaming", photo: "1758525862828-556189f5285a (card)", average: "rgb(135, 139, 131)" },
+  { look: "community", photo: "1758653003886-a70e78de253d (hero)", average: "rgb(165, 201, 185)" },
+  { look: "retail", photo: "1718985342149-7178154e0aee (card)", average: "rgb(136, 120, 108)" },
+  { look: "professional", photo: "1562564055-71e051d33c19 (card)", average: "rgb(190, 177, 162)" },
+];
+
+describe.each(allThemes)("photo hero scrim over the lightest approved photo: %s theme", (theme) => {
+  it.each(LIGHTEST_APPROVED_PHOTO_BY_LOOK)("the $look look ($photo) clears 1.4.3 AA", ({ look, photo, average }) => {
+    const scrimValue = resolveToken(themes[theme], "--hero-scrim");
+    const backdrop = compositeOver(parseColor(scrimValue), parseColor(average));
+    const ratio = contrastRatio(parseColor(HERO_TEXT), backdrop);
+    if (ratio < BODY_TEXT_AA) {
+      throw new Error(
+        `WCAG 1.4.3: [${theme}] ${HERO_TEXT} on --hero-scrim (${scrimValue}) over the ${look} photo ${photo} ` +
+          `average ${average} measures ${ratio.toFixed(2)}:1, requires ${BODY_TEXT_AA}:1.`
+      );
+    }
+    expect(ratio).toBeGreaterThanOrEqual(BODY_TEXT_AA);
+  });
+});

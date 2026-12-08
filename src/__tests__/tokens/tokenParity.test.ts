@@ -73,11 +73,21 @@ const readThemeMaps = (): Record<ThemeName, TokenMap> => {
   };
 };
 
+/**
+ * Tokens the library reads but a consumer declares, each with who declares it. A reference to one
+ * stays a literal `var()` in the resolved value instead of failing as undeclared; every other
+ * undeclared reference still throws.
+ */
+const CONSUMER_DECLARED: Record<string, string> = {
+  "--font-sans": "the body family stack, declared by the client's vars.css; the display family stacks end in it",
+};
+
 /** Substitute every var() reference, composites included, until only literals remain. */
 const resolveValue = (map: TokenMap, value: string, hops = 0): string => {
   if (hops > MAX_INDIRECTION_HOPS) throw new Error(`${value} exceeded ${MAX_INDIRECTION_HOPS} var() hops (cycle?).`);
-  return value.replace(/var\(\s*(--[\w-]+)\s*\)/g, (_, name: string) => {
+  return value.replace(/var\(\s*(--[\w-]+)\s*\)/g, (reference: string, name: string) => {
     const referenced = map[name];
+    if (referenced === undefined && name in CONSUMER_DECLARED) return reference;
     if (referenced === undefined) throw new Error(`${name} is referenced but never declared.`);
     return resolveValue(map, referenced, hops + 1);
   });
@@ -114,6 +124,7 @@ const resolved = (theme: ThemeName, name: string): string => resolveValue(themes
 // prefix test would put them in the same bucket.
 
 const FONT_SIZE_PATTERN = /^--text-(extra-small|small|base|large|extra-large|\dx-large)$/;
+const FONT_WEIGHT_VALUE = /^\d+$/;
 const TYPE_ROLE_PATTERN = /^--type-([a-z-]+)-(size|weight|line-height)$/;
 const LAYOUT_TOKENS = ["--content-max", "--measure", "--max-card-width", "--rail-width"];
 
@@ -160,6 +171,12 @@ const NOT_MIRRORED: Record<string, string> = {
   "--tap-target-min": "web touch target floor; native platforms enforce their own",
   "--lift-distance": "the web hover lift of a navigational card; touch surfaces have no hover",
   "--select-chevron": "an SVG data URI the web select reset draws; native pickers draw their own arrow",
+  // Where --font-sans would sit if the library declared it: native code loads a font by its family
+  // name through expo-font, never by a CSS fallback stack, so none of these has a native shape.
+  "--font-display-serif": "a CSS font family stack; native loads fonts by family name through expo-font",
+  "--font-display-geometric": "a CSS font family stack; native loads fonts by family name through expo-font",
+  "--font-display-soft": "a CSS font family stack; native loads fonts by family name through expo-font",
+  "--font-display": "a CSS font family stack a look points at; native loads fonts by family name through expo-font",
 };
 
 type Expected = { group: string; key: string; value: string | number };
@@ -168,7 +185,9 @@ type Expected = { group: string; key: string; value: string | number };
 const classifyScale = (name: string, value: string): Expected | null => {
   if (name.startsWith("--space-")) return { group: "space", key: kebabToCamel(name.slice(8)), value: toPx(value) ?? value };
   if (FONT_SIZE_PATTERN.test(name)) return { group: "fontSize", key: kebabToCamel(name.slice(7)), value: toPx(value) ?? value };
-  if (name.startsWith("--font-")) return { group: "fontWeight", key: kebabToCamel(name.slice(7)), value: Number(value) };
+  // A --font-* token is a weight only when its value is a bare number: the display family stacks
+  // share the prefix, and Number() of a family stack is NaN, never a weight.
+  if (name.startsWith("--font-") && FONT_WEIGHT_VALUE.test(value)) return { group: "fontWeight", key: kebabToCamel(name.slice(7)), value: Number(value) };
   if (name.startsWith("--line-height-")) return { group: "lineHeight", key: kebabToCamel(name.slice(14)), value: Number(value) };
   if (name.startsWith("--radius-")) return { group: "radius", key: kebabToCamel(name.slice(9)), value: toPx(value) ?? value };
   if (name.startsWith("--shadow-")) return { group: "shadow", key: kebabToCamel(name.slice(9)), value };
