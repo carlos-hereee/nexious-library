@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.5.0-next.0] - 2026-12-08
+
 > **HOLD: do not publish latest before the client release that carries 2026-12 item 458 Phase 3.
 > Every select changes look, and a latest publish of library staging would also ship 2026-12 item
 > 403's work (74d6452, 805be1c) and the new select look under the current production client, whose
