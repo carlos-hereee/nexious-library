@@ -28,7 +28,9 @@ renamed.
   keeps its chevron on the shared disabled tint, with muted text; under `dir="rtl"` the chevron
   moves to the left.
 - **New token `--select-chevron`,** an SVG data URI declared in the light, dark and Arcane theme
-  blocks, its stroke each theme's `--text-muted`.
+  blocks, its stroke each theme's `--text-muted`. It is library internal: only the library's own
+  select reset reads it, so a consumer that mirrors the library tokens and checks them for parity
+  lists it as library internal rather than copying it.
 - **The native option list** takes `--surface` and `--text` instead of inheriting the select's fill.
 - **The 4.x `.select` class and the `nxs-select-control` hook carry no rules.** Both stay on the
   element as hooks; their old width, padding, border and hover rules would outrank the element
