@@ -61,6 +61,9 @@ export const lineHeight = {
  * size * lineHeight.
  */
 export const type = {
+  // --type-hero-size is a CSS clamp(); native has one width and scales text by the OS setting, so it
+  // takes the clamp's floor, --text-4x-large (tokenParity.test.ts reads the floor the same way).
+  hero: { size: 36, weight: 700, lineHeight: 1.05 },
   display: { size: 48, weight: 700, lineHeight: 1.1 },
   titleLarge: { size: 36, weight: 700, lineHeight: 1.15 },
   pageTitle: { size: 30, weight: 700, lineHeight: 1.2 },
@@ -162,6 +165,7 @@ export const color = {
     textMuted: "#6b7280",
     hoverBg: "rgba(15, 23, 42, 0.04)",
     scrim: "rgba(15, 23, 42, 0.45)",
+    heroScrim: "rgba(0, 0, 0, 0.62)",
     tableHeaderBg: "rgba(0, 0, 0, 0.05)",
     tableStripeBg: "rgba(0, 0, 0, 0.04)",
     tableRowHoverBg: "rgba(0, 0, 0, 0.12)",
@@ -267,6 +271,7 @@ export const color = {
     textMuted: "#7c8ba1",
     hoverBg: "rgba(255, 255, 255, 0.06)",
     scrim: "rgba(0, 0, 0, 0.6)",
+    heroScrim: "rgba(0, 0, 0, 0.62)",
     tableHeaderBg: "rgba(255, 255, 255, 0.09)",
     tableStripeBg: "rgba(255, 255, 255, 0.06)",
     tableRowHoverBg: "rgba(255, 255, 255, 0.12)",
@@ -372,6 +377,7 @@ export const color = {
     textMuted: "#8480a8",
     hoverBg: "rgba(167, 139, 250, 0.06)",
     scrim: "rgba(10, 9, 22, 0.7)",
+    heroScrim: "rgba(0, 0, 0, 0.62)",
     tableHeaderBg: "rgba(167, 139, 250, 0.16)",
     tableStripeBg: "rgba(167, 139, 250, 0.06)",
     tableRowHoverBg: "rgba(167, 139, 250, 0.12)",

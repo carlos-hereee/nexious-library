@@ -7,10 +7,11 @@ import type { HeroProps } from "nxs-assets";
  * @param hero.url string; add url pointing to asset
  * @param hero.alt string; add an alt tag
  * @param className string; add an optional classname
+ * @param fallbackSrc string; a picture tried once when hero.url fails to load (see the Image atom)
  * @returns image component
  */
 const Hero: React.FC<HeroProps> = (props) => {
-  const { hero, className, onImageClick, imageRef, isDisable, layout, isDev } = props;
+  const { hero, className, onImageClick, imageRef, isDisable, layout, isDev, fallbackSrc } = props;
   const [load, setLoad] = useState<boolean>();
 
   if (!hero)
@@ -23,6 +24,7 @@ const Hero: React.FC<HeroProps> = (props) => {
         hero={hero}
         imageRef={imageRef}
         className={className}
+        fallbackSrc={fallbackSrc}
       />
     );
   }
@@ -38,6 +40,7 @@ const Hero: React.FC<HeroProps> = (props) => {
           hero={hero}
           imageRef={imageRef}
           className={className}
+          fallbackSrc={fallbackSrc}
         />
         {hero.creditTo && <UnsplashCredit creditTo={hero.creditTo} />}
       </>
@@ -58,6 +61,7 @@ const Hero: React.FC<HeroProps> = (props) => {
         hero={hero}
         imageRef={imageRef}
         className={className}
+        fallbackSrc={fallbackSrc}
       />
       {hero.creditTo && <UnsplashCredit creditTo={hero.creditTo} />}
     </div>

@@ -90,6 +90,16 @@ const toPx = (value: string): number | null => {
   return match[2] === "rem" ? Number(match[1]) * PX_PER_REM : Number(match[1]);
 };
 
+/**
+ * The px a native type role takes from a CSS size. A fluid size, clamp(floor, preferred, ceiling),
+ * has no single px value; native code has one width and scales text by the OS setting instead, so
+ * its mirror holds the floor (the phone size). Any other value passes through to toPx unchanged.
+ */
+const nativeTypeSize = (value: string): number | null => {
+  const fluid = /^clamp\(\s*([^,]+),/.exec(value);
+  return toPx(fluid ? fluid[1].trim() : value);
+};
+
 const isColorLiteral = (value: string): boolean =>
   /^#[0-9a-f]{3,8}$/i.test(value) || /^rgba?\(/i.test(value) || value === "crimson";
 
@@ -148,6 +158,7 @@ const NOT_MIRRORED: Record<string, string> = {
   "--focus-ring-offset": "the web outline focus ring",
   "--focus-ring": "a CSS outline shorthand",
   "--tap-target-min": "web touch target floor; native platforms enforce their own",
+  "--lift-distance": "the web hover lift of a navigational card; touch surfaces have no hover",
   "--select-chevron": "an SVG data URI the web select reset draws; native pickers draw their own arrow",
 };
 
@@ -235,7 +246,7 @@ describe("type roles: TS mirrors SCSS", () => {
 
   it.each(roles)("--type-%s", (role) => {
     expect(type[kebabToCamel(role) as keyof typeof type]).toEqual({
-      size: toPx(resolved("light", `--type-${role}-size`)),
+      size: nativeTypeSize(resolved("light", `--type-${role}-size`)),
       weight: Number(resolved("light", `--type-${role}-weight`)),
       lineHeight: Number(resolved("light", `--type-${role}-line-height`)),
     });

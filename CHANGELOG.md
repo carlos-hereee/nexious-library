@@ -9,6 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Photo hero tokens and an Image fallback (2026-12 item 461 Phase 1, the steps that need no approval)
+
+A minor release: three new tokens and one new optional prop. No prop, class or export is removed or
+renamed, and a consumer that passes no `fallbackSrc` renders exactly as before.
+
+#### Added
+
+- **New token `--hero-scrim`,** `rgba(0, 0, 0, 0.62)`, the flat layer between a photo hero and its
+  white text. It is lifted from the 62 percent black scrims the platform client's poster and preset
+  heroes paint today, and it is the same in every theme because the photo under it is. Native code
+  reads it as `color.<theme>.heroScrim`.
+- **New type role `--type-hero-*`,** above display: `--type-hero-size` is
+  `clamp(var(--text-4x-large), 1.5rem + 3.5vw, 4rem)`, `--type-hero-weight` is `var(--font-bold)`,
+  `--type-hero-line-height` is `1.05`. Native code reads it as `type.hero`, whose size is the clamp's
+  floor (36px), since a native screen has one width and scales text by the OS setting.
+- **New token `--lift-distance`,** `2px`, how far a navigational card rises on hover, the value
+  the platform client hard codes today. Web only, so it has no native mirror.
+- **`Image` and `Hero` take an optional `fallbackSrc`.** When `hero.url` fails to load, the image
+  tries `fallbackSrc` once; when that fails too, or when it is absent or equal to the failed url, it
+  shows its usual placeholder. It never loops, and the count starts over when `hero.url` changes.
+  A missing `hero.url` still shows the placeholder straight away.
+
+#### Accessibility
+
+- **White text on `--hero-scrim` measures 6.20:1 over pure white,** the lightest pixel any photo
+  can have, so it clears 1.4.3 AA over every photo. `contrast.test.ts` pins it in every theme.
+
+#### Mirror note
+
+- A consumer that mirrors the library tokens and checks them for parity copies the three new
+  tokens (and the three hero role values) with equal values, or lists them as library internal.
+
 ## [5.5.0-next.0] - 2026-12-08
 
 > **HOLD: do not publish latest before the client release that carries 2026-12 item 458 Phase 3.

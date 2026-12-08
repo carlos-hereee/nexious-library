@@ -125,6 +125,12 @@
   // The subtle row and cell hover tint, and the modal backdrop.
   --hover-bg: rgba(15, 23, 42, 0.04);
   --scrim: rgba(15, 23, 42, 0.45);
+  // The flat layer between a photo hero and the white text on it (2026-12 item 461, D8), apart
+  // from --scrim because that one dims a page behind a dialog and is tuned per theme. Lifted from
+  // the 62 percent black the client's poster and preset heroes paint today; over pure white, the
+  // lightest pixel a photo has, white text measures 6.20:1 (contrast.test.ts). The photo under it
+  // is the same in every theme, so no theme block redeclares it.
+  --hero-scrim: rgba(0, 0, 0, 0.62);
   // Table surfaces. TRANSLUCENT rather than opaque hex on purpose: a table composites over
   // whatever sits beneath it (page background, card, panel, dialog), and an opaque fill has
   // to assume that surface is white. Over white these resolve to #f2f2f2 / #f9f9f9 / #e0e0e0.
@@ -177,6 +183,14 @@
   --type-display-size: var(--text-5x-large);
   --type-display-weight: var(--font-bold);
   --type-display-line-height: 1.1;
+  // The hero role sits ABOVE display (2026-12 item 461): the headline over a tenant site's photo
+  // hero. Fluid because the largest landing headline already scales with the viewport; the clamp
+  // keeps --text-4x-large as the phone floor and caps at 4rem, the Spotlight hero's own ceiling.
+  // The rem term in the middle keeps the size growing under browser zoom, which a bare vw does not.
+  --type-hero-size: clamp(var(--text-4x-large), 1.5rem + 3.5vw, 4rem);
+  --type-hero-weight: var(--font-bold);
+  // A step tighter than display's 1.1, because two lines of 4rem type read as two blocks at 1.1.
+  --type-hero-line-height: 1.05;
   --type-title-large-size: var(--text-4x-large);
   --type-title-large-weight: var(--font-bold);
   --type-title-large-line-height: 1.15;
@@ -236,6 +250,10 @@
   --elevation-1: var(--shadow-small); // cards, panels at rest
   --elevation-2: var(--shadow-medium); // dropdowns, popovers
   --elevation-3: var(--shadow-large); // modals, dialogs
+  // How far a navigational card rises on hover (read as translateY(calc(-1 * var(--lift-distance)))).
+  // 2px is the value the client's .cu-card-nav:hover hard codes in primitives.css today, named so
+  // every card lift moves together (2026-12 item 461).
+  --lift-distance: 2px;
 
   // ── Motion ──────────────────────────────────────────────────────────────────────
   // Three named speeds so a component picks a role, not a number.

@@ -426,3 +426,26 @@ describe("promoted components: ActiveSelectionBar change button", () => {
     assertContrast("arcane", "--main-brand-color-accent", surface, BODY_TEXT_AA, "1.4.3");
   });
 });
+
+// ── The photo hero scrim (2026-12 item 461, D8) ────────────────────────────────────────────────
+// A tenant site's hero puts white text on a photo under --hero-scrim. The photo is unknown, so the
+// scrim is measured over pure white, the lightest pixel any photo can have: compositing the same
+// scrim over a darker pixel only darkens the backdrop, so a pass here holds over every photo. The
+// text is white in every theme (there is no on-scrim token), hence the literal.
+const HERO_TEXT = "#ffffff";
+const LIGHTEST_PHOTO_PIXEL = "#ffffff";
+
+describe.each(allThemes)("photo hero scrim: %s theme", (theme) => {
+  it("white text on --hero-scrim over pure white clears 1.4.3 AA", () => {
+    const scrimValue = resolveToken(themes[theme], "--hero-scrim");
+    const backdrop = compositeOver(parseColor(scrimValue), parseColor(LIGHTEST_PHOTO_PIXEL));
+    const ratio = contrastRatio(parseColor(HERO_TEXT), backdrop);
+    if (ratio < BODY_TEXT_AA) {
+      throw new Error(
+        `WCAG 1.4.3: [${theme}] ${HERO_TEXT} on --hero-scrim (${scrimValue}) over ${LIGHTEST_PHOTO_PIXEL} ` +
+          `measures ${ratio.toFixed(2)}:1, requires ${BODY_TEXT_AA}:1.`
+      );
+    }
+    expect(ratio).toBeGreaterThanOrEqual(BODY_TEXT_AA);
+  });
+});

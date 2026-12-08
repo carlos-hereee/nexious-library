@@ -40,6 +40,13 @@ export interface HeroProps {
   // production S3 bucket, FUTURE_PLANS item 68) still paint. Only set this when a
   // caller actually needs a clean canvas read.
   crossOrigin?: boolean;
+  /**
+   * A second picture to try when `hero.url` fails to load, for example a stock photo behind a
+   * stored upload whose file is gone. It is tried once: if it fails too, or when it is absent or
+   * equals `hero.url`, the image shows its usual placeholder, so a load error can never loop.
+   * A missing `hero.url` is not a load failure and still shows the placeholder straight away.
+   */
+  fallbackSrc?: string;
 }
 export interface UserProps {
   hero?: string;
