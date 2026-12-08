@@ -9,6 +9,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **HOLD: do not publish latest before the client release that carries 2026-12 item 458 Phase 3.
+> Every select changes look, and a latest publish of library staging would also ship 2026-12 item
+> 403's work (74d6452, 805be1c) and the new select look under the current production client, whose
+> own select rules sit on top of it.**
+
+### Every select draws the Filled look (2026-12 item 458 Phase 1)
+
+A minor release: every consumer's selects change look, and no prop, class or export is removed or
+renamed.
+
+#### Changed
+
+- **The select element itself is styled by the reset.** Every `<select>`, the library `Select` and
+  any bare select a consumer renders, drops the OS arrow and draws one chevron at the inline end, on
+  a `--surface-2` fill with a 2px `--input-border` bottom edge and a rounded top. It stays full
+  width at `--control-height`. Hover shows `--border` on the other three sides. A disabled select
+  keeps its chevron on the shared disabled tint, with muted text; under `dir="rtl"` the chevron
+  moves to the left.
+- **New token `--select-chevron`,** an SVG data URI declared in the light, dark and Arcane theme
+  blocks, its stroke each theme's `--text-muted`.
+- **The native option list** takes `--surface` and `--text` instead of inheriting the select's fill.
+- **The 4.x `.select` class and the `nxs-select-control` hook carry no rules.** Both stay on the
+  element as hooks; their old width, padding, border and hover rules would outrank the element
+  reset. `.select-wrapper` and `nxs-select` keep their layout.
+
+#### Fixed
+
+- **Descenders no longer clip in a select.** The select carries no block padding and pins the tight
+  line height, so "Nobody" no longer renders as "Nobodv" at 36px.
+
+#### Accessibility
+
+- **A visible focus indicator on every select.** The reset no longer removes the outline: focus
+  draws the library focus ring and turns the bottom edge the ring color.
+- **The invalid edge (`aria-invalid="true"`) uses `--danger-text`,** at 6:1 or better on
+  `--surface-2` in every theme, because that edge is the control's only boundary (1.4.11).
+- **Forced colors** hands the control back to the platform, so the native arrow and a full border
+  return when background images are dropped.
+
 ### Nothing scrolls sideways any more (2026-12 item 403 Phase 4)
 
 A minor release: behavior a consumer can see changes, and no prop, class or export is removed or

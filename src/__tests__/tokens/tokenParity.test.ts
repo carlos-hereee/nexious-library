@@ -147,6 +147,7 @@ const NOT_MIRRORED: Record<string, string> = {
   "--focus-ring-offset": "the web outline focus ring",
   "--focus-ring": "a CSS outline shorthand",
   "--tap-target-min": "web touch target floor; native platforms enforce their own",
+  "--select-chevron": "an SVG data URI the web select reset draws; native pickers draw their own arrow",
 };
 
 type Expected = { group: string; key: string; value: string | number };

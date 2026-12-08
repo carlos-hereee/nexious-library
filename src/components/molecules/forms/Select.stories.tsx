@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import type { SelectProp } from "nxs-form";
 import Select from "./Select";
+import "../../stories/states-matrix.css";
 
 /**
  * Select is a styled wrapper over a native `<select>`.
@@ -125,5 +127,58 @@ export const NamedByLabelId: Story = {
       <p id="story-currency-heading">Payout currency</p>
       <Select {...args} name="payout-currency" list={currencies} labelId="story-currency-heading" value="" placeholder="Choose a currency" />
     </>
+  ),
+};
+
+// ── The Filled look in every state and theme (2026-12 item 458) ──
+// "Nobody replacing" is the chosen option on purpose: its descenders (y, p, g) are exactly what the
+// old 8px block padding clipped at 36px, so a clipped tail is visible here at a glance.
+const replacements = [
+  { uid: "nobody", name: "nobody", value: "nobody", label: "Nobody replacing" },
+  { uid: "agency", name: "agency", value: "agency", label: "Agency temp, until Friday" },
+];
+
+const FILLED_STATES: [string, Partial<SelectProp>][] = [
+  ["resting", { value: "" }],
+  ["chosen", { value: "nobody" }],
+  ["disabled", { value: "nobody", isDisabled: true }],
+  ["invalid", { value: "", error: "Choose who covers this shift" }],
+];
+
+// Arcane is layered on dark, so its block carries both classes, as the platform shell does.
+const FILLED_THEMES: [string, string, string][] = [
+  ["light", "Light", ""],
+  ["dark", "Dark", "sb-matrix-dark dark-mode"],
+  ["arcane", "Arcane", "sb-matrix-dark dark-mode arcane-mode"],
+];
+
+/**
+ * The Filled select, the element default, in every state and all three themes on one screen.
+ * What to look for: one chevron and no OS arrow; "Nobody replacing" with whole descenders; the 2px
+ * bottom edge visible on the surface in every theme; disabled text muted; the invalid edge in the
+ * danger text color, not a faint one. Tab onto a control to see the focus ring and the bottom edge
+ * turn the ring color.
+ */
+export const FilledStates: Story = {
+  render: () => (
+    <div className="sb-matrix">
+      {FILLED_THEMES.map(([theme, title, themeClass]) => (
+        <section className={themeClass ? `sb-matrix ${themeClass}` : "sb-matrix"} key={theme}>
+          <h2 className="sb-matrix-title">{title}</h2>
+          {FILLED_STATES.map(([state, over]) => (
+            <div className="sb-matrix-cell" key={`${theme}-${state}`}>
+              <span className="sb-matrix-heading">{state}</span>
+              <Select
+                name={`replacement-${theme}-${state}`}
+                label="Who covers the shift"
+                list={replacements}
+                placeholder="Choose a replacement"
+                {...over}
+              />
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
   ),
 };

@@ -268,12 +268,14 @@ describe("compiled stylesheet: the 5.0.0 compatibility rule", () => {
   // 5.0.0 reaches the current client a month before Plan B (2026-11 item 332) moves it, so the
   // nxs classes Select renders beside its 4.x hooks must not outweigh anything: a plain class rule
   // beats the element reset's font-size: inherit and retypes every client select. Every selector
-  // that names an nxs-select class has to sit wholly inside :where().
+  // that names the nxs-select wrapper or its clear button has to sit wholly inside :where(). The
+  // control hook, .nxs-select-control, carries no rules at all (2026-12 item 458: the element
+  // reset owns the control's look), which the Filled select suite below pins.
   it("keeps every nxs-select rule at zero specificity", () => {
     const selectors = rules
       .flatMap((rule) => rule.selector.split(","))
       .map((selector) => selector.trim())
-      .filter((selector) => /\.nxs-select(-control|-clear)?(?![\w-])/.test(selector));
+      .filter((selector) => /\.nxs-select(-clear)?(?![\w-])/.test(selector));
 
     expect(selectors.length).toBeGreaterThan(0);
     expect(selectors.filter((selector) => !isWhollyInsideWhere(selector))).toEqual([]);
@@ -285,6 +287,111 @@ describe("compiled stylesheet: the 5.0.0 compatibility rule", () => {
     const targeting = rules.filter((rule) => /\.nxs-search(-input)?(?![\w-])/.test(rule.selector)).map((rule) => rule.selector);
 
     expect(targeting).toEqual([]);
+  });
+});
+
+// 2026-12 item 458: the select ELEMENT draws the Filled look from the reset, so a bare <select> and
+// the library Select are one control. These pin the shipped CSS, because the failure modes are all
+// cascade ones a source grep cannot see: a class rule that outranks the reset, a state that colors
+// the wrong edge, block padding that clips descenders, or a theme block missing its chevron.
+const selectorList = (rule: CssRule): string[] => rule.selector.split(",").map((selector) => selector.replace(/\s+/g, " ").trim());
+const SELECT_INVALID_SELECTOR = /^select\[aria-invalid="?true"?\]$/;
+
+describe("compiled stylesheet: the Filled select", () => {
+  // The forced colors fallback is also a bare `select` rule once the @media wrapper is dropped, so
+  // the Filled rule is the one that sets appearance: none.
+  const filledSelect = (): string =>
+    rules
+      .filter((rule) => rule.selector === "select" && /appearance:\s*none/.test(rule.declarations))
+      .map((rule) => rule.declarations)
+      .join(" ");
+
+  it("drops the OS arrow and draws the token chevron on every select", () => {
+    const declarations = filledSelect();
+
+    expect(declarations).toMatch(/(^|[\s;])appearance:\s*none/);
+    expect(declarations).toMatch(/background-image:\s*var\(--select-chevron\)/);
+    expect(declarations).toMatch(/background-repeat:\s*no-repeat/);
+  });
+
+  it("stays full width; only the Compact pill sizes to its content", () => {
+    expect(filledSelect()).toMatch(/(^|[\s;])width:\s*100%/);
+  });
+
+  // TECH_DEBT-PART-13, the Meetings entry, item 1: a hard 36px height with 8px block padding and a
+  // 2px bottom border clipped descenders. The select carries no block padding and pins the tight
+  // line height with the longhand, since the font shorthand would reset it.
+  it("carries no block padding, so descenders fit the 36px control", () => {
+    const declarations = filledSelect();
+
+    expect(declarations).toMatch(/padding-block:\s*0/);
+    expect(declarations).toMatch(/height:\s*var\(--control-height\)/);
+    expect(declarations).toMatch(/line-height:\s*var\(--line-height-tight\)/);
+    expect(declarations).not.toMatch(/(^|[\s;])font:/);
+  });
+
+  it("marks the field with a 2px bottom edge in --input-border and keeps focus visible", () => {
+    const declarations = filledSelect();
+
+    expect(declarations).toMatch(/border-bottom:\s*2px solid var\(--input-border\)/);
+    expect(declarations).toMatch(/background-color:\s*var\(--surface-2\)/);
+    expect(declarations).not.toMatch(/outline:\s*none/);
+    expect(declarationsFor("select:focus-visible")).toMatch(/outline:\s*var\(--focus-ring\)/);
+  });
+
+  // The bottom edge is the Filled control's only boundary, so the invalid edge must clear 1.4.11's
+  // 3:1 on --surface-2, which --danger-border does not in any theme.
+  it("draws the invalid edge in --danger-text, never --danger-border", () => {
+    const invalid = rules.filter((rule) => selectorList(rule).some((selector) => SELECT_INVALID_SELECTOR.test(selector)));
+
+    expect(invalid.map((rule) => rule.declarations).join(" ")).toMatch(/border-bottom-color:\s*var\(--danger-text\)/);
+    const selectDanger = rules
+      .filter((rule) => selectorList(rule).some((selector) => /^select(?![\w-])/.test(selector)))
+      .filter((rule) => /--danger-border/.test(rule.declarations));
+    expect(selectDanger.map((rule) => rule.selector)).toEqual([]);
+  });
+
+  // At class specificity any of these would beat the element reset: padding would put the chevron
+  // over the text, width would hold the pill at full width, a border would redraw the old box.
+  it("gives the 4.x .select class and the nxs-select-control hook no look of their own", () => {
+    const classRules = rules.filter((rule) => /\.select(?![\w-])/.test(rule.selector));
+    const styledClassRules = classRules
+      .filter((rule) => /(^|[\s;])(width|min-height|padding[\w-]*|border[\w-]*):/.test(rule.declarations))
+      .map((rule) => rule.selector);
+
+    expect(styledClassRules).toEqual([]);
+    expect(rules.filter((rule) => rule.selector.includes("nxs-select-control")).map((rule) => rule.selector)).toEqual([]);
+  });
+
+  // Read from the raw CSS rather than the parsed rules: the sheet opens with @charset, so the
+  // brace scan folds the first :root block into an at-rule and skips it. Each stroke is that
+  // block's --text-muted, the hand kept mirror _tokens.scss documents.
+  it.each([
+    ["light", /(^|[};])\s*:root\s*\{[^}]*--select-chevron:[^};]*%236b7280/],
+    ["dark", /\.dark-mode,\s*\[data-theme="?dark"?\]\s*\{[^}]*--select-chevron:[^};]*%237c8ba1/],
+    ["Arcane", /\.arcane-mode\s*\{[^}]*--select-chevron:[^};]*%238480a8/],
+  ])("declares --select-chevron in the %s theme block", (_theme, pattern) => {
+    expect(compiledCss).toMatch(pattern);
+  });
+
+  // A transparent pill must not hand the native option list a transparent fill.
+  it("gives the native option list an opaque surface and the body text", () => {
+    const declarations = declarationsFor("option");
+
+    expect(declarations).toMatch(/background-color:\s*var\(--surface\)/);
+    expect(declarations).toMatch(/(^|[\s;])color:\s*var\(--text\)/);
+  });
+
+  // The disabled select restates the chevron to undo the global [disabled] background shorthand, so
+  // it has to be named in the forced colors fallback too or it would keep the baked stroke there.
+  it("keeps the chevron on a disabled select", () => {
+    expect(declarationsFor("select:disabled")).toMatch(/background-image:\s*var\(--select-chevron\)/);
+  });
+
+  it("hands the control back to the platform in forced colors, so the native arrow returns", () => {
+    expect(compiledCss).toMatch(
+      /@media \(forced-colors: active\)\s*\{\s*select,\s*select:disabled\s*\{[^}]*appearance:\s*auto;[^}]*background-image:\s*none;[^}]*border:\s*1px solid ButtonText/
+    );
   });
 });
 

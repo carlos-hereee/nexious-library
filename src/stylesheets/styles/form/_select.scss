@@ -1,53 +1,22 @@
-@use "../../vars/mixin/_index.scss" as mixin;
-
-// ── nxs-select (2026-11 item 337) ──
-// Ported from nexious-client's `select.cu-input` (shared/stylesheets/primitives.css), rebuilt on
-// library tokens. Select renders these classes BESIDE `select-wrapper` and `select`, and every
-// selector, state pseudo-classes included, sits inside :where() so it carries ZERO specificity.
-// That is the compatibility rule, not style: 5.0.0 reaches the current client a month before Plan B
-// (2026-11 item 332) moves it, and a plain class rule here would beat the element reset in
-// vars/reset/_forms.scss (which sets font-size: inherit on every select) and change the type size of
-// every client select. At zero specificity the reset, the 4.x rules below and every client rule win,
-// so these rules are the documented nxs look and the hook Plan B builds on, inert beside them today.
-// The 44px floor for the clear button is not here for the same reason: nothing sets min-width on
-// `.btn-icon`, so even a zero specificity floor would resize the client's clear buttons on touch.
+// ── Select layout (the control's look lives in the element reset) ──
+// The select element's whole look, the Filled fill, the chevron, the bottom edge and every state,
+// is owned by the element reset in vars/reset/_forms.scss (2026-12 item 458), so a bare <select>
+// and the library Select draw the same control. This file only lays out what Select renders around
+// it: the wrapper and its zero specificity nxs hook. It deliberately styles neither `.select` nor
+// `.nxs-select-control`, which stay on the element as hooks with no rules: at class specificity
+// any width, padding or border here would beat the element reset, put the chevron over the text
+// and hold a content sized select at full width.
+//
+// Every nxs-select selector sits inside :where() so it carries ZERO specificity (2026-11 item 337).
+// That is the compatibility rule, not style: a plain class rule beats the element reset and the
+// client's own rules. The 44px floor for the clear button is not here for the same reason: nothing
+// sets min-width on `.btn-icon`, so even a zero specificity floor would resize the client's clear
+// buttons on touch.
 :where(.nxs-select) {
   display: flex;
   align-items: center;
   gap: var(--space-small);
   width: 100%;
-}
-
-:where(.nxs-select-control) {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: var(--control-height);
-  padding: var(--control-padding-y) var(--control-padding-x);
-  background-color: var(--input-bg);
-  border: 1px solid var(--input-border);
-  border-radius: var(--control-radius-input);
-  color: var(--text);
-  font-size: var(--text-base);
-  font-family: inherit;
-  cursor: pointer;
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-:where(.nxs-select-control:hover:not(:disabled)) {
-  border-color: var(--main-brand-color);
-}
-:where(.nxs-select-control:focus-visible) {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-:where(.nxs-select-control:disabled) {
-  background-color: var(--hover-bg);
-  color: var(--text-muted);
-  cursor: not-allowed;
-}
-:where(.nxs-select-control[aria-invalid="true"]) {
-  border-color: var(--danger-border);
 }
 
 .select-wrapper {
@@ -57,30 +26,4 @@
   align-items: center;
   gap: var(--space-small);
   width: 100%;
-}
-
-// Hover and focus used to render the SAME outline here, which is an accessibility defect rather
-// than drift: a keyboard user could not distinguish "this is focused" from "a mouse happened to
-// be over it", and a mouse user got a focus-looking ring on everything they passed. They are now
-// two different signals. Hover shifts the border and adds the hover tint; focus is the library's
-// one focus ring, from the mixin, so this control cannot drift away from every other control.
-.select {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  width: 100%;
-  min-height: var(--control-height);
-  padding: var(--control-padding-y) var(--control-padding-x);
-  border: 1px solid var(--input-border);
-  border-radius: var(--control-radius-input);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-  &:hover:not(:disabled) {
-    border-color: var(--main-brand-color);
-    background-color: var(--hover-bg);
-  }
-  @include mixin.focus-ring;
-  &:disabled {
-    cursor: not-allowed;
-  }
 }

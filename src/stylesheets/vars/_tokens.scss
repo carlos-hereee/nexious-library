@@ -116,6 +116,12 @@
   --text-secondary: #475569;
   // One step quieter than --text-secondary, still AA on white (~4.6:1). Timestamps, meta.
   --text-muted: #6b7280;
+  // The select chevron (2026-12 item 458), one per theme block. A hand kept mirror: its stroke is
+  // this block's --text-muted (#6b7280) and must change with it. A data URI is a separate document
+  // and cannot read currentColor or var(), and a select draws no pseudo element to mask instead,
+  // so the color has to be baked in once per theme. Declaring it here reuses the theme switch these
+  // blocks already are, so the select reset in reset/_forms.scss names no theme selector.
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%236b7280' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   // The subtle row and cell hover tint, and the modal backdrop.
   --hover-bg: rgba(15, 23, 42, 0.04);
   --scrim: rgba(15, 23, 42, 0.45);
@@ -382,6 +388,8 @@
   // below --text-secondary at 6.66:1, so the hierarchy the two tokens exist to express survives.
   // The old #64748b measured 3.59:1 and failed 1.4.3.
   --text-muted: #7c8ba1;
+  // Mirrors the dark --text-muted (#7c8ba1) above; change both together (see the :root chevron).
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%237c8ba1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   // A lift on dark needs MORE alpha than a darken on light does to read as the same step,
   // hence the asymmetry with :root for the hover tint and the table surfaces. The scrim
   // goes to plain black because a slate-tinted scrim over a navy page reads as haze.
@@ -446,6 +454,8 @@
   --text: var(--arcane-text);
   --text-secondary: var(--arcane-text-2);
   --text-muted: var(--arcane-text-3);
+  // Mirrors --arcane-text-3 (#8480a8), the Arcane --text-muted; change both together (see :root).
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%238480a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   // NOT the palette's --arcane-border (1.35:1 on the surface): --border and --input-border are
   // the only boundary a secondary button and an input have, so 1.4.11 needs the derived solids.
   --border: var(--arcane-control-border);
