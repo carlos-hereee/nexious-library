@@ -395,6 +395,128 @@ describe("compiled stylesheet: the Filled select", () => {
   });
 });
 
+// 2026-12 item 458 Phase 2: the Compact pill. The failure modes are cascade ones again: a breakpoint
+// literal drifting from devices(tablet), a touch pill left at 32px, or a pill state that loses to
+// the reset's and colors one or three edges of a round control.
+type MediaBlock = { prelude: string; body: string };
+
+// Every @media block with its own body, found by counting braces from each @media so a nested
+// rule's closing brace never ends the block early.
+const mediaBlocks = (css: string): MediaBlock[] => {
+  const blocks: MediaBlock[] = [];
+  let searchFrom = 0;
+  for (;;) {
+    const start = css.indexOf("@media", searchFrom);
+    if (start === -1) return blocks;
+    const open = css.indexOf("{", start);
+    let depth = 1;
+    let index = open + 1;
+    while (depth > 0 && index < css.length) {
+      if (css[index] === "{") depth += 1;
+      if (css[index] === "}") depth -= 1;
+      index += 1;
+    }
+    blocks.push({ prelude: css.slice(start, open).trim(), body: css.slice(open + 1, index - 1) });
+    searchFrom = open + 1;
+  }
+};
+
+// The pill's whole recipe, which every route to it must carry.
+const PILL_DECLARATIONS = [
+  /(^|[\s;])width:\s*auto/,
+  /max-width:\s*100%/,
+  /min-inline-size:\s*8ch/,
+  /(^|[\s;])height:\s*var\(--select-pill-height\)/,
+  // Without its own floor the reset's min-height: var(--control-height) holds the 32px pill at 36.
+  /min-height:\s*var\(--select-pill-height\)/,
+  /(^|[\s;])border:\s*1px solid var\(--input-border\)/,
+  /border-radius:\s*var\(--radius-full\)/,
+  /background-color:\s*transparent/,
+  /font-weight:\s*var\(--font-semibold\)/,
+];
+
+describe("compiled stylesheet: the Compact pill", () => {
+  const pillBlocks = (): MediaBlock[] => mediaBlocks(compiledCss).filter((block) => block.body.includes("--select-pill-height"));
+
+  it("declares the 32px opted in pill height beside the other control heights", () => {
+    expect(compiledCss).toMatch(/--select-pill-height:\s*32px/);
+  });
+
+  it("gives the nxs-select-pill opt in the whole pill recipe", () => {
+    const declarations = declarationsFor(".nxs-select-pill select");
+
+    PILL_DECLARATIONS.forEach((pattern) => expect(declarations).toMatch(pattern));
+    expect(declarationsFor(".nxs-select-pill")).toMatch(/width:\s*fit-content/);
+  });
+
+  // devices(tablet) is max-width 770px; the owner's "Either, first wins" is these two blocks.
+  it.each([
+    ["the 770px width", /^@media only screen and \(max-width: 770px\)$/],
+    ["a coarse pointer", /^@media \(pointer: coarse\)$/],
+  ])("turns every select into the 44px pill on %s", (_trigger, prelude) => {
+    const blocks = pillBlocks().filter((block) => prelude.test(block.prelude));
+
+    expect(blocks).toHaveLength(1);
+    const blockRules = parseRules(blocks[0].body);
+    const ruleFor = (selector: string) =>
+      blockRules
+        .filter((rule) => rule.selector === selector)
+        .map((rule) => rule.declarations)
+        .join(" ");
+
+    expect(ruleFor(":root")).toMatch(/--select-pill-height:\s*var\(--control-height-large\)/);
+    PILL_DECLARATIONS.forEach((pattern) => expect(ruleFor("select")).toMatch(pattern));
+    expect(ruleFor(".select-wrapper")).toMatch(/width:\s*fit-content/);
+  });
+
+  it("writes no breakpoint of its own: the width trigger is devices(tablet)", () => {
+    const preludes = pillBlocks().map((block) => block.prelude);
+
+    expect(preludes.sort()).toEqual(["@media (pointer: coarse)", "@media only screen and (max-width: 770px)"]);
+  });
+
+  // Each reset state is (0,2,1) or (0,1,1) and colors one or three edges. The pill's version has to
+  // come LATER in the sheet and color all four sides, or a round pill shows a broken outline.
+  it.each([
+    ["hover", "select:hover:not(:disabled)", "select:hover:not(:disabled)", /border-color:\s*var\(--text-muted\)/],
+    ["focus-visible", "select:focus-visible", "select:focus-visible:not(:disabled)", /border-color:\s*var\(--focus-ring-color\)/],
+    ["invalid", 'select[aria-invalid="true"]', "select[aria-invalid=true]:not(:disabled)", /border-color:\s*var\(--danger-text\)/],
+  ])("emits the pill's %s state after the reset's, on all four sides", (_state, resetSelector, pillSelector, edge) => {
+    const normalized = (selector: string) => selector.replace(/"/g, "");
+    const indexOf = (selector: string, fromIndex = 0) =>
+      rules.findIndex((rule, index) => index >= fromIndex && selectorList(rule).some((one) => normalized(one) === normalized(selector)));
+    const resetIndex = indexOf(resetSelector);
+
+    expect(resetIndex).toBeGreaterThan(-1);
+    // Searched from just past the reset's rule, since the automatic hover pill shares its selector.
+    [pillSelector, `.nxs-select-pill ${pillSelector}`].forEach((selector) => {
+      const pillIndex = indexOf(selector, resetIndex + 1);
+      expect(pillIndex).toBeGreaterThan(resetIndex);
+      expect(rules[pillIndex].declarations).toMatch(edge);
+    });
+  });
+
+  // A pointer resting on a focused or invalid pill must not repaint its edge, so focus and invalid
+  // follow hover in the sheet at hover's weight, and invalid follows focus as it does in the reset.
+  it("orders the pill states hover, focus-visible, invalid", () => {
+    const pillStateIndex = (selector: string) => rules.findIndex((rule) => selectorList(rule).includes(selector));
+    const hover = pillStateIndex(".nxs-select-pill select:hover:not(:disabled)");
+    const focus = pillStateIndex(".nxs-select-pill select:focus-visible:not(:disabled)");
+    const invalid = pillStateIndex(".nxs-select-pill select[aria-invalid=true]:not(:disabled)");
+
+    expect(hover).toBeGreaterThan(-1);
+    expect(focus).toBeGreaterThan(hover);
+    expect(invalid).toBeGreaterThan(focus);
+  });
+
+  // The Move to select fits its content (the owner's "Fit content too") and keeps its 44px floor.
+  it("lets the board card Move to select fit its content", () => {
+    expect(declarationsFor(".nxs-board-card-move select")).not.toMatch(/(^|[\s;])width:/);
+    expect(declarationsFor(".nxs-board-card-move select")).toMatch(/min-height:\s*var\(--tap-target-min\)/);
+    expect(declarationsFor(".nxs-board-card-move .select-wrapper")).toBe("");
+  });
+});
+
 describe("long strings do not change the DOM", () => {
   it.each([
     ["Post", <Post post={shortPost} key="s" />, <Post post={longPost} key="l" />],

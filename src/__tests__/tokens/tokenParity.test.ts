@@ -135,6 +135,7 @@ const NOT_MIRRORED: Record<string, string> = {
   "--control-height-small": "web control geometry (_control.scss)",
   "--control-height": "web control geometry (_control.scss)",
   "--control-height-large": "web control geometry (_control.scss)",
+  "--select-pill-height": "web control geometry (_control.scss): the opted in select pill's desktop height",
   "--control-padding-y-small": "web control geometry (_control.scss)",
   "--control-padding-x-small": "web control geometry (_control.scss)",
   "--control-padding-y": "web control geometry (_control.scss)",

@@ -142,6 +142,15 @@
   align-items: start;
 }
 
+/* A toolbar of filter controls, as a dashboard header lays them out. It wraps rather than scrolls
+   (root CLAUDE.md rule 24), which the 360px Select story frame shows on purpose. */
+.sb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+}
+
 .sb-stack {
   display: flex;
   flex-direction: column;

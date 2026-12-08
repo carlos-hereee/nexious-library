@@ -608,6 +608,13 @@ export interface SelectProp {
   thumbnailAlt?: string;
   // Sets aria-required on the native select (2026-11 item 326).
   isRequired?: boolean;
+  /**
+   * The look of the control (2026-12 item 458). Defaults to "filled", the field every select draws.
+   * "pill" adds `nxs-select-pill` to the wrapper for the round, content sized Compact pill, 32px on
+   * a desktop toolbar. On a viewport 770px or narrower, or with a coarse pointer, every select is
+   * the 44px pill whatever this says.
+   */
+  variant?: "filled" | "pill";
   onChange?: (key: string) => void;
 }
 /** One optgroup of a Select: its visible group label and the options under it. */

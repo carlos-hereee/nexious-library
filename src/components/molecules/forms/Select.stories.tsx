@@ -182,3 +182,58 @@ export const FilledStates: Story = {
     </div>
   ),
 };
+
+// ── The Compact pill (2026-12 item 458 Phase 2) ──
+const statuses = [
+  { uid: "open", name: "open", value: "open", label: "Open" },
+  { uid: "done", name: "done", value: "done", label: "Done" },
+];
+const owners = [
+  { uid: "anyone", name: "anyone", value: "anyone", label: "Anyone" },
+  { uid: "me", name: "me", value: "me", label: "Assigned to me" },
+];
+const sorts = [
+  { uid: "newest", name: "newest", value: "newest", label: "Newest first" },
+  { uid: "oldest", name: "oldest", value: "oldest", label: "Oldest first" },
+];
+
+const TOOLBAR_PILLS: [string, string, typeof statuses, string][] = [
+  ["status", "Status", statuses, "open"],
+  ["owner", "Owner", owners, "anyone"],
+  ["sort", "Sort", sorts, "newest"],
+];
+
+/**
+ * The Compact pill: round, transparent, a 1px edge on every side, sized to its text. A caller opts
+ * in with `variant="pill"` (or `nxs-select-pill` on a bare select's wrapper), here a toolbar of
+ * three filters and a labelled form field, whose label stays above the pill.
+ *
+ * The automatic switch: at a viewport 770px or narrower, or on a coarse pointer (a phone, a tablet
+ * or a touchscreen laptop), every select is the pill at 44px, the Filled ones included, with no prop.
+ * Narrow the canvas or turn on touch emulation to see the Filled story above turn into this one.
+ * On a fine pointer above 770px the opted in pill is 32px.
+ */
+export const Pill: Story = {
+  render: () => (
+    <div className="sb-matrix">
+      {FILLED_THEMES.map(([theme, title, themeClass]) => (
+        <section className={themeClass ? `sb-matrix ${themeClass}` : "sb-matrix"} key={theme}>
+          <h2 className="sb-matrix-title">{title}</h2>
+          <div className="sb-toolbar">
+            {TOOLBAR_PILLS.map(([name, label, options, value]) => (
+              <Select key={name} name={`${name}-${theme}`} label={label} hideLabels list={options} value={value} variant="pill" />
+            ))}
+          </div>
+          <Select
+            name={`replacement-pill-${theme}`}
+            label="Who covers the shift"
+            list={replacements}
+            value="nobody"
+            placeholder="Choose a replacement"
+            variant="pill"
+          />
+        </section>
+      ))}
+    </div>
+  ),
+};

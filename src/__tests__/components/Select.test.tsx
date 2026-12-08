@@ -56,6 +56,29 @@ describe("Select", () => {
     expect(screen.getByRole("combobox")).toHaveAttribute("class", "select nxs-select-control");
   });
 
+  // ── 2026-12 item 458: the variant prop ──
+  it("draws the Filled default with no variant, adding no pill class", () => {
+    const { container } = render(<Select name="fruit" list={list} onChange={jest.fn()} />);
+
+    expect(container.querySelector(".select-wrapper")).toHaveAttribute("class", "select-wrapper nxs-select");
+  });
+
+  it("adds nxs-select-pill to the wrapper for variant pill, keeping the 4.x classes and the caller's", () => {
+    const { container } = render(<Select name="fruit" list={list} variant="pill" className="toolbar-filter" onChange={jest.fn()} />);
+
+    expect(container.querySelector(".select-wrapper")).toHaveAttribute(
+      "class",
+      "select-wrapper nxs-select nxs-select-pill toolbar-filter"
+    );
+    expect(screen.getByRole("combobox")).toHaveAttribute("class", "select nxs-select-control");
+  });
+
+  it("adds no pill class for variant filled", () => {
+    const { container } = render(<Select name="fruit" list={list} variant="filled" onChange={jest.fn()} />);
+
+    expect(container.querySelector(".nxs-select-pill")).toBeNull();
+  });
+
   it("keeps the 4.x thumbnail alt by default and takes the caller's thumbnailAlt", () => {
     const withThumbnail = [{ name: "apple", value: "apple", label: "Apple", uid: "1", thumbnail: "/apple.png" }];
     const { container, rerender } = render(<Select name="fruit" list={withThumbnail} value="apple" onChange={jest.fn()} />);
@@ -182,6 +205,13 @@ describe("Select", () => {
   it("has no violations with groups, a value and a clear button", async () => {
     const { container } = render(
       <Select name="food" label="Food" list={list} groups={groups} value="kale" clearSelection onChange={jest.fn()} />
+    );
+    expect(await axe(container, AXE_OPTIONS)).toHaveNoViolations();
+  });
+
+  it("has no violations as a labelled pill", async () => {
+    const { container } = render(
+      <Select name="food" label="Food" list={list} variant="pill" value="apple" clearSelection onChange={jest.fn()} />
     );
     expect(await axe(container, AXE_OPTIONS)).toHaveNoViolations();
   });

@@ -38,13 +38,11 @@
   align-items: center;
   gap: var(--space-extra-small);
 }
-// The Move to select fills the card width, and its height keeps the 44px touch floor, because
-// this select is the only way to move a card from a phone (drag events never fire from touch).
-.nxs-board-card-move .select-wrapper {
-  width: 100%;
-}
+// The Move to select sizes to its content like every other select (2026-12 item 458, the owner's
+// "Fit content too"). Its 44px floor stays at every width, not only where the automatic pill
+// already gives it 44px, because this select is the only way to move a card from a phone: drag
+// events never fire from touch, so a tablet in a wide window must still get a full touch target.
 .nxs-board-card-move select {
-  width: 100%;
   min-height: var(--tap-target-min);
 }
 

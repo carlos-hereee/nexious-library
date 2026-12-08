@@ -21,6 +21,12 @@
   --control-height-small: 28px;
   --control-height: 36px;
   --control-height-large: 44px;
+  // The Compact select pill a caller opts into on a desktop toolbar (variant="pill" or
+  // .nxs-select-pill, 2026-12 item 458): one step above --control-height-small so its semibold
+  // text and chevron still breathe, below the 36px field so it reads as a filter, not a form row.
+  // Never used on touch: styles/form/_select.scss raises it to --control-height-large under the
+  // 770px and coarse pointer queries, where every select is the pill.
+  --select-pill-height: 32px;
 
   // ── Control padding ─────────────────────────────────────────────────────────────
   // Every value is a step on the spacing scale (4 / 8 / 12 / 16), so a control's interior

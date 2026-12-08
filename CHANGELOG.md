@@ -50,6 +50,39 @@ renamed.
 - **Forced colors** hands the control back to the platform, so the native arrow and a full border
   return when background images are dropped.
 
+### The Compact pill, automatic on phones and touch, and `variant="pill"` (2026-12 item 458 Phase 2)
+
+Part of the same minor release as the Filled select above: every consumer's selects change look
+again on narrow screens and touch, and no prop, class or export is removed or renamed.
+
+#### Added
+
+- **`variant?: "filled" | "pill"` on `Select`.** The default, `"filled"`, is the Filled select.
+  `"pill"` adds `nxs-select-pill` to the wrapper for the Compact pill: round, transparent, a 1px
+  `--input-border` edge on every side, semibold text, sized to its content (never under 8ch, never
+  wider than its container), 32px on a fine pointer. A bare `<select>` gets the same pill from
+  `nxs-select-pill` on its wrapper.
+- **New token `--select-pill-height`** (32px) in the control tokens, the opted in pill's desktop
+  height. It rises to `--control-height-large` (44px) under the automatic pill queries. It is
+  library internal like `--select-chevron`: only the library's select rules read it, so a consumer
+  token parity check lists it as library internal rather than copying it.
+
+#### Changed
+
+- **Every select is the 44px pill on a viewport 770px or narrower or on a coarse pointer,**
+  whichever matches first, with no prop: phones, tablets and touchscreen laptops at any width. The
+  select and its wrapper fit their content, and a label stays above the pill.
+- **The board card Move to select fits its content** instead of filling the card. It keeps its
+  44px floor at every width, since it is the only way to move a card from a phone.
+
+#### Accessibility
+
+- **The pill's touch target is 44px** wherever it is automatic. Its edge is `--input-border` on
+  every side (3:1 or better on the card surfaces in every theme, where `--border` is not), and its
+  hover, focus and invalid states color all four sides: focus keeps the library focus ring, and an
+  invalid pill's whole edge turns `--danger-text`. Forced colors hands the pill back to the platform
+  like every select.
+
 ### Nothing scrolls sideways any more (2026-12 item 403 Phase 4)
 
 A minor release: behavior a consumer can see changes, and no prop, class or export is removed or

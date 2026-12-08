@@ -49,13 +49,16 @@ const Select: React.FC<SelectProp> = (props) => {
   const { list, onChange, className, name, hideLabels, label, error, formMessage, active, clearSelection, isDisabled } =
     props;
   const { placeholder, inShell, value, groups, labelId, clearLabel = DEFAULT_CLEAR_LABEL } = props;
-  const { thumbnailAlt = DEFAULT_THUMBNAIL_ALT, isRequired } = props;
+  const { thumbnailAlt = DEFAULT_THUMBNAIL_ALT, isRequired, variant } = props;
   const domId = useFieldDomId(name);
   const isValueMode = value !== undefined;
 
   const activeLabel = active || placeholder || DEFAULT_PLACEHOLDER;
   const { icon, thumbnail } = isValueMode ? selectedArt(props) : activeArt(props);
   const hasSelection = isValueMode ? Boolean(value) : Boolean(active);
+  const wrapperClassName = ["select-wrapper", "nxs-select", variant === "pill" && "nxs-select-pill", className]
+    .filter(Boolean)
+    .join(" ");
 
   // Named, in order of preference: a caller's own label element, the Label this renders, the
   // label text when it is visually hidden, and only with no label at all the raw field name.
@@ -82,7 +85,7 @@ const Select: React.FC<SelectProp> = (props) => {
           </span>
         )
       )}
-      <div className={className ? `select-wrapper nxs-select ${className}` : "select-wrapper nxs-select"}>
+      <div className={wrapperClassName}>
         {hasSelection && icon ? (
           <Icon icon={icon} name={icon} className="select-icon" />
         ) : thumbnail ? (

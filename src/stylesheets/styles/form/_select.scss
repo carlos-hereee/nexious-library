@@ -1,17 +1,21 @@
+@use "../../vars/mixin/_index.scss" as mixin;
+
 // ── Select layout (the control's look lives in the element reset) ──
 // The select element's whole look, the Filled fill, the chevron, the bottom edge and every state,
 // is owned by the element reset in vars/reset/_forms.scss (2026-12 item 458), so a bare <select>
-// and the library Select draw the same control. This file only lays out what Select renders around
-// it: the wrapper and its zero specificity nxs hook. It deliberately styles neither `.select` nor
-// `.nxs-select-control`, which stay on the element as hooks with no rules: at class specificity
-// any width, padding or border here would beat the element reset, put the chevron over the text
-// and hold a content sized select at full width.
+// and the library Select draw the same control. This file lays out what Select renders around it
+// (the wrapper and its zero specificity nxs hook) and holds the one alternative look, the Compact
+// pill, at the end. It deliberately styles neither `.select` nor `.nxs-select-control`, which stay
+// on the element as hooks with no rules: at class specificity any width, padding or border here
+// would beat the element reset, put the chevron over the text and hold a content sized select at
+// full width.
 //
-// Every nxs-select selector sits inside :where() so it carries ZERO specificity (2026-11 item 337).
-// That is the compatibility rule, not style: a plain class rule beats the element reset and the
-// client's own rules. The 44px floor for the clear button is not here for the same reason: nothing
-// sets min-width on `.btn-icon`, so even a zero specificity floor would resize the client's clear
-// buttons on touch.
+// Every .nxs-select and .nxs-select-clear selector sits inside :where() so it carries ZERO
+// specificity (2026-11 item 337). .nxs-select-pill is the one exception on purpose: a caller adds
+// it to ask for the pill, so it has to win. The zero specificity is the compatibility rule, not
+// style: a plain class rule beats the element reset and the client's own rules. The 44px floor for
+// the clear button is not here for the same reason: nothing sets min-width on `.btn-icon`, so even
+// a zero specificity floor would resize the client's clear buttons on touch.
 :where(.nxs-select) {
   display: flex;
   align-items: center;
@@ -26,4 +30,98 @@
   align-items: center;
   gap: var(--space-small);
   width: 100%;
+}
+
+// ── The Compact pill (2026-12 item 458) ──
+// The alternative look: round, transparent, a 1px --input-border edge on every side, semibold text,
+// and sized to its content. A select is the pill in two ways. A caller opts in with variant="pill"
+// on Select or the nxs-select-pill class on any select's wrapper (a desktop toolbar filter, 32px).
+// And every select turns into it, 44px for touch, when the viewport is 770px or narrower OR the
+// pointer is coarse, whichever matches first (the owner's "Either, first wins").
+//
+// This file loads after vars/reset/_forms.scss, so the pill's rules land after the Filled ones in
+// the compiled sheet and win ties on source order.
+//
+// --input-border, not --border, on all four sides: --border measures 2.82:1 on the dark
+// --surface-2 a card draws, under 1.4.11's 3:1, and this edge is the pill's only boundary.
+//
+// The states are written here because the reset's (select:hover:not(:disabled) at 0,2,1, and
+// select:focus-visible and select[aria-invalid="true"] at 0,1,1) outrank the pill's own element
+// rule and color only one or three edges, which on a round pill reads as a broken outline. Each
+// pill state colors all four sides at the reset hover's weight or above. Focus and invalid carry a
+// :not(:disabled) (and invalid its :disabled twin) only to match hover's weight, so a pointer
+// resting on a focused or invalid pill does not paint over the ring color or the danger edge; a
+// disabled select never takes focus, so the focus rule matches exactly what :focus-visible did.
+// Invalid comes after focus, as in the reset, so a focused invalid pill keeps the danger edge and
+// the outline alone says "focused", the same reading as the Filled select.
+@mixin select-pill {
+  width: auto;
+  max-width: 100%;
+  // A floor for a short option list ("No", "1"), so the pill never collapses to a sliver.
+  min-inline-size: 8ch;
+  height: var(--select-pill-height);
+  // The reset's shared control rule floors every select at --control-height (36px), which would
+  // hold the 32px desktop pill at 36. The floor follows the pill's own height instead.
+  min-height: var(--select-pill-height);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  font-weight: var(--font-semibold);
+  // The chevron keeps the reset's background image, position and end gutter, and the block padding
+  // stays 0 from the reset, so nothing here moves either.
+  &:disabled {
+    // The tint every disabled control wears (reset/_html.scss [disabled]); the transparent fill
+    // above would otherwise beat it on the class opt in, which outranks [disabled].
+    background-color: var(--hover-bg);
+  }
+  &:hover:not(:disabled) {
+    border-color: var(--text-muted);
+  }
+  &:focus-visible:not(:disabled) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-color: var(--focus-ring-color);
+  }
+  &[aria-invalid="true"]:not(:disabled),
+  &[aria-invalid="true"]:disabled {
+    border-color: var(--danger-text);
+  }
+}
+
+// The two automatic triggers, written once so the width query and the pointer query cannot drift.
+// devices(tablet) is the library's 770px breakpoint, so no breakpoint literal lives here.
+@mixin when-every-select-is-the-pill {
+  @include mixin.devices(tablet) {
+    @content;
+  }
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+// Fits its content, the select AND its wrapper, even in a labelled form (the owner's "No, fit
+// content"). The wrapper stays a block level flex box with a content width rather than going
+// inline: the Label Select renders is an inline <label> before it, and an inline wrapper would
+// pull the pill up beside it, where the label must stay above.
+.nxs-select-pill {
+  width: fit-content;
+  max-width: 100%;
+}
+.nxs-select-pill select {
+  @include select-pill;
+}
+
+@include when-every-select-is-the-pill {
+  // 44px, the touch floor, for every pill here, the opted in ones included: raising the token
+  // rather than restating a height keeps one height rule in the mixin.
+  :root {
+    --select-pill-height: var(--control-height-large);
+  }
+  .select-wrapper {
+    width: fit-content;
+    max-width: 100%;
+  }
+  select {
+    @include select-pill;
+  }
 }
