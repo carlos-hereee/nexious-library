@@ -289,14 +289,16 @@
 // per block as custom properties (start and length in minutes, column and column count) and
 // one for the now line, and the calc() here turns them into geometry, so a consumer that
 // overrides the hour height on .calendar-time-grid rescales the gutter, every block and the
-// now line together with no JS in the loop. The other four properties are the consumer facing
-// knobs: gutter width, the scroll viewport's height, and the per day floor under which the body
-// scrolls on its inline axis instead of letting the page scroll sideways.
+// now line together with no JS in the loop. The other consumer facing knobs are the gutter width
+// and the scroll viewport's height. The day columns always share the width left beside the
+// gutter, however narrow, because root CLAUDE.md rule 24 bans a sideways scroll bar (2026-12
+// item 403): a narrow week clamps its text instead. --calendar-day-min-width, the old per day
+// floor that made the body scroll on its inline axis, is no longer read, so a consumer that still
+// sets it changes nothing.
 .calendar-time-grid {
   --calendar-hour-height: 48px;
   --calendar-gutter-width: 3.5rem;
   --calendar-grid-max-height: 65vh;
-  --calendar-day-min-width: 7.5rem;
   --calendar-day-count: 7;
   width: 100%;
   overflow: hidden;
@@ -307,17 +309,16 @@
 .calendar-time-grid--day {
   --calendar-day-count: 1;
 }
+// The scroll viewport scrolls on its block axis only, which is what keeps the sticky head pinned
+// while the hours move under it. The inline axis is hidden rather than left visible because a
+// visible axis next to an auto one computes to auto and would bring the sideways bar back the
+// moment anything poked past the last column.
 .calendar-time-grid-scroll {
   position: relative;
   max-height: var(--calendar-grid-max-height);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
-}
-// The head (day names plus the all day row) and every row share one floor width so the sticky
-// head's background always covers the tracks it sits over while the body scrolls sideways.
-.calendar-time-grid-head,
-.calendar-time-grid-row {
-  min-width: calc(var(--calendar-gutter-width) + var(--calendar-day-count) * var(--calendar-day-min-width));
 }
 .calendar-time-grid-row {
   display: grid;
@@ -329,13 +330,11 @@
   z-index: var(--z-sticky);
   background-color: var(--surface);
 }
-// The gutter column is pinned at the inline start in both the head and the body. It sits ABOVE
-// the blocks (which carry no z-index of their own) and BELOW the head, so hour labels never
-// show through the sticky day names when the body is scrolled down.
+// The gutter column sits ABOVE the blocks (which carry no z-index of their own) and BELOW the
+// sticky head, so hour labels never show through the day names when the body is scrolled down.
 .calendar-time-grid-corner,
 .calendar-time-grid-gutter {
-  position: sticky;
-  inset-inline-start: 0;
+  position: relative;
   z-index: var(--z-raised);
   background-color: var(--surface);
 }
@@ -351,8 +350,10 @@
   min-width: 0;
   min-height: var(--tap-target-min);
   margin: 0;
+  // No inline padding: the content is centered, and on a phone week a column is barely wider
+  // than the 2rem date disc, so padding would push the disc past the column's edge.
   padding-block: var(--space-extra-small);
-  padding-inline: var(--space-extra-small);
+  padding-inline: 0;
   border: 0;
   border-inline-start: 1px solid var(--border);
   background-color: transparent;
@@ -373,6 +374,12 @@
   }
 }
 .calendar-day-header-name {
+  // A long localized short name ends in an ellipsis on a narrow week; the button's accessible
+  // name carries the full date, so nothing is lost.
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: var(--tracking-overline);
   font-size: var(--text-extra-small);
@@ -406,6 +413,9 @@
   font-size: var(--text-extra-small);
 }
 .calendar-allday-cell {
+  // An inline size container so its chips can tighten on a narrow week (the narrow column
+  // queries below); its width comes from the grid track, so containment changes nothing else.
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-extra-small);
@@ -425,6 +435,7 @@
 }
 .calendar-allday-more {
   align-self: flex-start;
+  max-width: 100%;
   min-height: var(--tap-target-min);
   margin: 0;
   padding-block: 0;
@@ -436,6 +447,10 @@
   font: inherit;
   font-size: var(--text-extra-small);
   font-weight: var(--font-medium);
+  // The visible label may be cut on a narrow week; its text is still the whole accessible name.
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--transition-fast);
   @include mixin.focus-ring;
@@ -619,6 +634,28 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     white-space: normal;
+    // A narrow column can be thinner than one long word; breaking it keeps the cut at the clamp's
+    // ellipsis instead of a silent clip at the block's edge.
+    overflow-wrap: anywhere;
+  }
+}
+// Narrow columns, the phone week or overlapping events side by side. The 4rem and 2rem steps
+// are where the default small inline padding (plus the 3px tone edge) would eat most of the
+// text width; the nearest container is the slot for a block and the all day cell for a chip.
+@container (max-width: 4rem) {
+  .calendar-event-block,
+  .calendar-allday-chip,
+  .calendar-allday-more {
+    padding-inline: var(--space-extra-small);
+  }
+}
+@container (max-width: 2rem) {
+  .calendar-event-block,
+  .calendar-allday-chip {
+    padding-inline: calc(var(--space-extra-small) / 2);
+  }
+  .calendar-event-block-subtitle {
+    display: none;
   }
 }
 // Clipped at midnight: the bottom edge is dashed and square so the block reads as cut, not ended.

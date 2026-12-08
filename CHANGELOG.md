@@ -34,6 +34,19 @@ renamed.
 - **The `ErrorMessage` dev panel wraps its code.** A long expected type and a code snippet keep
   their own line breaks and indentation and soft wrap a line too long for the panel, instead of
   scrolling sideways.
+- **The `Calendar` week time grid fits its box.** The seven day columns share whatever width is
+  left beside the hour gutter instead of holding a 7.5rem floor each, so Week on a phone or in a
+  narrow panel no longer draws a sideways scroll bar. The grid scrolls on its block axis only and
+  the day names stay pinned. A narrow column tightens its event and all day chip padding and cuts
+  titles with an ellipsis (each block's full title and time stay in its accessible name), a long
+  localized weekday short name ends in an ellipsis, and the "more" toggle clips its label the same
+  way. Day and month views are unchanged.
+
+#### Deprecated
+
+- **`--calendar-day-min-width` is no longer read.** It set the per day floor that made the week
+  body scroll sideways. A consumer that still sets it changes nothing and breaks nothing; drop the
+  declaration at your convenience.
 
 #### Added
 

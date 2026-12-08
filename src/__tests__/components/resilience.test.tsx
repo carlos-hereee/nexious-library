@@ -192,6 +192,27 @@ describe("compiled stylesheet: no sideways scroll", () => {
     expect(declarations).toMatch(expected);
     expect(declarations).not.toMatch(/overflow-x:\s*(auto|scroll)/);
   });
+
+  // The week time grid used `overflow: auto` over rows with a seven day floor, a sideways bar on
+  // any narrow container that an overflow-x grep never saw (the Calendar tab grade's F1). The
+  // shorthand is checked too, because `overflow: auto` scrolls both axes.
+  it("scrolls the week time grid on its block axis only", () => {
+    const declarations = declarationsFor(".calendar-time-grid-scroll");
+
+    expect(declarations).toMatch(/overflow-y:\s*auto/);
+    expect(declarations).toMatch(/overflow-x:\s*hidden/);
+    expect(declarations).not.toMatch(/(^|[\s;])overflow:\s*(auto|scroll)/);
+  });
+
+  it("lets the week time grid's day columns shrink to the box instead of forcing a floor", () => {
+    const floored = rules
+      .filter((rule) => rule.selector.includes("calendar-time-grid"))
+      .filter((rule) => /min-width:[^;]*--calendar-day-min-width/.test(rule.declarations))
+      .map((rule) => rule.selector);
+
+    expect(floored).toEqual([]);
+    expect(declarationsFor(".calendar-time-grid-row")).toMatch(/minmax\(0,\s*1fr\)/);
+  });
 });
 
 describe("compiled stylesheet: direction", () => {
