@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [5.5.0-next.1] - 2026-12-08
+## [5.5.0-next.2] - 2026-12-08
 
 ### Photo hero tokens, display families and an Image fallback (2026-12 item 461 Phase 1)
 
