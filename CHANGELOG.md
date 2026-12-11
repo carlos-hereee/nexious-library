@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### A button draws no border, except one outlined call to action (the owner's platform rule)
+
+A minor release: one new class, and a visual change to every library button. No prop, class or
+export is removed or renamed, but a `latest` publish restyles every button on the platform at once,
+because the client installs `nexious-library@latest`, so it is the owner's call when it goes out.
+
+#### Changed
+
+- **`.btn-base` and `.nxs-btn` take `border: none`.** A button's fill, its label and the client's
+  active button rule (the primary fill on `aria-pressed` or `aria-expanded`) carry it, since a dark
+  edge around a filled button reads as unfinished.
+- **Secondary and ghost rest on a `--surface-2` fill instead of a `--border` edge**
+  (`.btn-secondary`, `.btn-ghost`, `.nxs-btn-secondary`, `.nxs-btn-ghost`), hovering to
+  `--surface-2-hover`. Ghost keeps its `--elevation-1` lift on hover, which is what still sets it
+  apart from secondary.
+- **`.nxs-btn-danger` rests on `--danger-bg` and inverts on hover** (`--danger-bg` text on a
+  `--danger-text` fill), so the hover keeps exactly the resting contrast in every theme. It used to
+  be a `--danger-border` outline on a transparent fill.
+- **The colored edges are gone** from `.btn-primary`, `.btn-danger`, `.nxs-btn-primary`,
+  `.nxs-btn:disabled` and `.nxs-btn-disabled`.
+
+#### Added
+
+- **`.nxs-btn-outline`, the one bordered button,** for a secondary call to action set beside a
+  filled primary: a 1px `--main-brand-color` outline and label on a transparent fill, hovering to
+  `--brand-wash`, with the label and edge on `--main-brand-color-accent` in dark and Arcane. It
+  matches the platform client's `.landing-cta-secondary`. Write `nxs-btn nxs-btn-outline`; it is a
+  class rather than a `Variant` value so no consumer's exhaustive map over `Variant` breaks.
+- **A forced colors fallback.** Under `forced-colors: active` every background is dropped, so
+  `.btn-base` and `.nxs-btn` draw a 1px `ButtonBorder` edge there and nowhere else.
+- **Contrast pins** in `a11y/contrast.test.ts`: `--text` on `--surface-2` and `--surface-2-hover`
+  at AA in light, dark and Arcane.
+
 ## [5.5.0-next.2] - 2026-12-08
 
 ### Photo hero tokens, display families and an Image fallback (2026-12 item 461 Phase 1)

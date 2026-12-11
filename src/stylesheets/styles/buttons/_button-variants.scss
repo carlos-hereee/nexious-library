@@ -34,7 +34,9 @@ a,
   // this control height above mobile, so both bands are stated together in the touch floor section
   // at the bottom of this file rather than split between a rule and a query.
   padding: var(--control-padding-y) var(--control-padding-x);
-  border: 1px solid transparent;
+  // The owner's platform rule: a button draws no border. Its fill, its label and the client's
+  // active button rule carry it. The one bordered button is .nxs-btn-outline further down.
+  border: none;
   border-radius: var(--control-radius-button);
   font-size: var(--text-small);
   font-weight: var(--font-semibold);
@@ -56,30 +58,26 @@ a,
 .btn-primary {
   background-color: var(--main-brand-color);
   color: var(--primary-text-dark-mode-color);
-  border-color: var(--main-brand-color);
   &:hover:not(:disabled) {
     background-color: var(--main-brand-hover-color);
-    border-color: var(--main-brand-hover-color);
   }
 }
 
 // Secondary is a NEUTRAL, not a second brand hue. The design language is explicit about this
 // (section 5.3): a competing saturated color fights indigo for attention and makes the product
-// louder, which is the opposite of the goal.
+// louder, which is the opposite of the goal. With no edge, the --surface-2 fill is what tells it
+// apart from the page; --text on it clears AA in light, dark and Arcane.
 .btn-secondary {
-  background-color: var(--surface);
+  background-color: var(--surface-2);
   color: var(--text);
-  border-color: var(--border);
   &:hover:not(:disabled) {
-    background-color: var(--hover-bg);
-    border-color: var(--main-brand-color);
+    background-color: var(--surface-2-hover);
   }
 }
 
 .btn-tertiary {
   background-color: transparent;
   color: var(--main-brand-color);
-  border-color: transparent;
   &:hover:not(:disabled) {
     background-color: var(--brand-wash);
   }
@@ -91,20 +89,18 @@ a,
 .btn-danger {
   background-color: var(--danger-accent-color);
   color: var(--status-on-accent);
-  border-color: var(--danger-accent-color);
   &:hover:not(:disabled) {
     background-color: var(--danger-text);
-    border-color: var(--danger-text);
   }
 }
 
+// Ghost shares secondary's resting fill now that neither draws an edge; the lift on hover is what
+// still sets it apart.
 .btn-ghost {
-  background-color: transparent;
+  background-color: var(--surface-2);
   color: var(--text);
-  border-color: var(--border);
   &:hover:not(:disabled) {
-    background-color: var(--surface);
-    border-color: var(--main-brand-color);
+    background-color: var(--surface-2-hover);
     box-shadow: var(--elevation-1);
   }
 }
@@ -206,7 +202,8 @@ a,
   min-height: var(--control-height);
   min-width: var(--min-button-width);
   padding: var(--space-small) var(--space-medium);
-  border: 1px solid transparent;
+  // No border, by the owner's platform rule (see .btn-base). Only .nxs-btn-outline draws one.
+  border: none;
   border-radius: var(--radius-medium);
   font-size: var(--text-base);
   font-weight: var(--font-semibold);
@@ -226,31 +223,26 @@ a,
 // that flips it (Arcane's dark ink on light violet) keeps its contrast fix.
 .nxs-btn-primary {
   background-color: var(--main-brand-color);
-  border-color: var(--main-brand-color);
   color: var(--on-brand-color);
   &:hover:not(:disabled):not(.nxs-btn-disabled) {
     background-color: var(--main-brand-hover-color);
-    border-color: var(--main-brand-hover-color);
   }
 }
 
-// Secondary: an outlined neutral. The transparent fill keeps primary dominant beside it, and the
-// hover tint is the themed one so it never flashes white on a dark page.
+// Secondary: a neutral fill. --surface-2 is the quiet tint every theme flips, so primary stays
+// dominant beside it and --text on it clears AA in light, dark and Arcane.
 .nxs-btn-secondary {
-  background-color: transparent;
-  border-color: var(--border);
+  background-color: var(--surface-2);
   color: var(--text);
   font-weight: var(--font-medium);
   &:hover:not(:disabled):not(.nxs-btn-disabled) {
-    background-color: var(--hover-bg);
-    border-color: var(--main-brand-color);
+    background-color: var(--surface-2-hover);
   }
 }
 
 // Tertiary: text only, the lowest emphasis.
 .nxs-btn-tertiary {
   background-color: transparent;
-  border-color: transparent;
   color: var(--main-brand-color);
   font-weight: var(--font-medium);
   &:hover:not(:disabled):not(.nxs-btn-disabled) {
@@ -265,29 +257,51 @@ a,
   color: var(--main-brand-color-accent);
 }
 
-// Danger: an outline at rest that fills the danger wash on hover. Every danger token flips with
-// the theme, so it needs no dark pair.
+// Danger: the danger wash at rest, inverted on hover. The inversion swaps the same two tokens, so
+// the hover keeps exactly the resting contrast (the --danger-text on --danger-bg pair that
+// a11y/contrast.test.ts pins at AA in every theme), and every danger token flips with the theme,
+// so it needs no dark pair.
 .nxs-btn-danger {
-  background-color: transparent;
-  border-color: var(--danger-border);
+  background-color: var(--danger-bg);
   color: var(--danger-text);
   &:hover:not(:disabled):not(.nxs-btn-disabled) {
-    background-color: var(--danger-bg);
-    border-color: var(--danger-text);
+    background-color: var(--danger-text);
+    color: var(--danger-bg);
   }
 }
 
 // Ghost has no cu-btn twin; it is the library's 4.0.0 ghost variant restated on the nxs base so
-// every Variant value has an nxs class.
+// every Variant value has an nxs class. It shares secondary's resting fill now that neither draws
+// an edge; the lift on hover is what still sets it apart.
 .nxs-btn-ghost {
-  background-color: transparent;
-  border-color: var(--border);
+  background-color: var(--surface-2);
   color: var(--text);
   &:hover:not(:disabled):not(.nxs-btn-disabled) {
-    background-color: var(--surface);
-    border-color: var(--main-brand-color);
+    background-color: var(--surface-2-hover);
     box-shadow: var(--elevation-1);
   }
+}
+
+// Outline: the ONE bordered button, the owner's exception for a secondary call to action set
+// beside a filled primary. It matches the client's .landing-cta-secondary on the companyuno.com
+// landing: a 1px brand outline and brand label on a transparent fill. It is a class, not a
+// Variant value, so widening the Variant union cannot break a consumer's exhaustive map over it;
+// write `nxs-btn nxs-btn-outline`. Never add a second bordered style beside it.
+.nxs-btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--main-brand-color);
+  color: var(--main-brand-color);
+  &:hover:not(:disabled):not(.nxs-btn-disabled) {
+    background-color: var(--brand-wash);
+  }
+}
+// The base indigo measures about 2.7:1 on the navy surfaces, under both the 4.5:1 text floor and
+// the 3:1 edge floor, so dark takes the lighter brand accent for the label and the edge, as the
+// landing does. --brand-wash already flips to a stronger accent tint in dark.
+.dark-mode .nxs-btn-outline,
+[data-theme="dark"] .nxs-btn-outline {
+  border-color: var(--main-brand-color-accent);
+  color: var(--main-brand-color-accent);
 }
 
 // Sizes set min-height, not height, so nxs-btn-icon stays square at every size. Medium is the
@@ -334,13 +348,26 @@ a,
 
 // Disabled: the native attribute, and the class for an anchor or div styled as a button, which
 // has no disabled attribute to read.
+// The outline's edge goes muted with it, since a brand edge would still read as enabled.
 .nxs-btn:disabled,
 .nxs-btn-disabled {
   background-color: var(--text-muted);
-  border-color: var(--text-muted);
   color: var(--button-disabled-text);
   cursor: not-allowed;
   pointer-events: none;
+  &.nxs-btn-outline {
+    border-color: var(--text-muted);
+  }
+}
+
+// Windows forced colors mode drops every background, so a borderless button would lose its box
+// and read as loose text. The system ButtonBorder color gives it back there only; the outline
+// variant already has an edge, which forced colors repaints on its own.
+@media (forced-colors: active) {
+  .btn-base,
+  .nxs-btn {
+    border: 1px solid ButtonBorder;
+  }
 }
 
 // The WCAG 2.5.5 touch floor on a phone. The client bumps at 480px; this uses the library's own

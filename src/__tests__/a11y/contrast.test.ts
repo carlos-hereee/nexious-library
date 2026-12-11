@@ -427,6 +427,19 @@ describe("promoted components: ActiveSelectionBar change button", () => {
   });
 });
 
+// ── The borderless button system (the owner's no border rule) ─────────────────────────────────
+// With no edge, the secondary and ghost buttons are told apart from the page by a --surface-2
+// fill, so their --text label is measured on that fill and its hover in every theme. The other
+// button pairs are already pinned above: the primary's --on-brand-color on --main-brand-color,
+// the danger button's --danger-text on --danger-bg (its hover inverts the same pair), and the
+// .nxs-btn-outline label and edge, which are the ActiveSelectionBar pairs (brand on light, accent
+// on dark and Arcane); a label at 4.5:1 also clears the edge's 1.4.11 floor of 3:1.
+describe.each(allThemes)("borderless buttons: %s theme", (theme) => {
+  it.each(["--surface-2", "--surface-2-hover"])("secondary and ghost: --text on %s clears 1.4.3 AA", (fill) => {
+    assertContrast(theme, "--text", fill, BODY_TEXT_AA, "1.4.3");
+  });
+});
+
 // ── The photo hero scrim (2026-12 item 461, D8) ────────────────────────────────────────────────
 // A tenant site's hero puts white text on a photo under --hero-scrim. The photo is unknown, so the
 // scrim is measured over pure white, the lightest pixel any photo can have: compositing the same
