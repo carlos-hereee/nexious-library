@@ -6,47 +6,179 @@ form {
   flex-direction: column;
   align-items: center;
   text-align: left;
-  gap: variables.$rem;
+  gap: var(--space-medium);
   max-width: variables.$max-form-width;
   // position: relative;
   width: 100%;
 }
+// ── Control geometry ────────────────────────────────────────────────────────────
+// This is where the "nothing lines up" feeling actually came from. An input used to get
+// 8px/16px padding and a select 8px/8px, so text in a select started eight pixels left of text
+// in the input above it, and the two controls resolved to different heights from the same font.
+// Neither was wrong on its own; having two was. They now read the same control tokens, which is
+// what makes a stacked form line up without any component doing arithmetic.
+//
+// The consumer matters here: nexious-client restyles these elements (background, border, color,
+// radius) but sets NO padding or height, so the library really is the source of geometry in
+// production, not just standalone.
+//
+// A hard height on the single-line controls, not a min-height, and that distinction was settled
+// by measuring rather than by preference. Identical padding is necessary but NOT sufficient:
+// with min-height the three controls came out 36 / 37 / 38px in a real browser, because a select
+// carries a 1px border the reset strips from an input, and a time input's internal segment
+// rendering is intrinsically taller than a text input's line box. Each control's own content was
+// deciding the height, which is the whole problem. box-sizing is border-box globally, so a fixed
+// height absorbs both the border difference and the content difference and every control lands
+// on the token exactly.
+//
+// A textarea is deliberately excluded: it is sized to its content, so it keeps a floor instead.
+input:not([type="checkbox"]):not([type="radio"]),
+select {
+  height: var(--control-height);
+}
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  min-height: var(--control-height);
+  padding: var(--control-padding-y) var(--control-padding-x);
+  border-radius: var(--control-radius-input);
+  // Pinned so the text box is a known size rather than whatever the inherited line-height
+  // happens to be, which is what centers the label text identically across control types.
+  line-height: var(--line-height-tight);
+  // Found by rasterizing the alignment story in dark mode, not by reading the CSS. The reset
+  // strips an input's border and background, and nothing put one back, so an input and a
+  // textarea fell through to the browser's default WHITE fill on a dark page while the select
+  // and the date trigger (which do set a background) rendered dark. nexious-client masks this by
+  // setting the same two tokens itself, which is exactly why it survived: the only place it was
+  // visible is standalone, and standalone is the Storybook review surface for this whole rework.
+  background-color: var(--input-bg);
+  color: var(--text);
+}
 input,
 textarea {
   font-family: sans-serif;
-  padding: variables.$rem05 variables.$rem;
-  border-radius: variables.$border-radius;
   border: none;
 }
 textarea {
+  // A textarea is the one control that is deliberately taller than the control height: it is
+  // sized to its content, not to the scale, so its own floor wins.
   min-height: variables.$min-height;
   width: 100%;
   resize: vertical;
 }
-// replace default styling
+// ── The select element: the Filled look (2026-12 item 458) ─────────────────────────
+// Every select draws this, the library Select and any bare <select> a consumer renders, because
+// the rule is on the element rather than on a class only Select carries. It replaces the OS arrow
+// with one chevron, sits on a --surface-2 fill, and marks the field with a 2px bottom edge in
+// --input-border (the control's only edge, at 3:1 or better on --surface-2 in every theme).
+// styles/form/_select.scss gives the 4.x .select class no declarations, because at class
+// specificity any width, padding or border it set would beat this element rule.
+//
+// The chevron's box. 16px is the chevron SVG's own 16 by 16 viewBox, so it draws at 1:1 with no
+// resampling; the gutter is the end padding that keeps the longest option's last letter clear of
+// it: the control's own inline padding, the chevron, and one small space between them.
+$select-chevron-size: 16px;
+$select-chevron-gutter: calc(var(--control-padding-x) + #{$select-chevron-size} + var(--space-small));
+
+// Written once because two rules need all four longhands: the Filled select, and its disabled
+// state, where the global [disabled] rule in reset/_html.scss uses the background SHORTHAND and so
+// resets the image, repeat, position and size along with the fill.
+@mixin select-chevron-background {
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--control-padding-x) center;
+  background-size: $select-chevron-size;
+}
+
 select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--control-height);
+  // Full width, as the reset always made it. Only the Compact pill sizes to its content.
+  width: 100%;
+  // No block padding, unlike the shared control rule above. With a hard 36px height, its 8px top
+  // and bottom padding and the 2px bottom border leave a 16px option less than its line box, and
+  // descenders clip ("Nobody" rendered as "Nobodv", TECH_DEBT-PART-13, the Meetings entry, item 1).
+  // A select centers its own text, so the tight line height alone sets the text box.
+  padding-block: 0;
+  padding-inline-start: var(--control-padding-x);
+  // Not a token sum the allowed list can read: the chevron's box is a Sass constant (above).
+  // stylelint-disable-next-line declaration-property-value-allowed-list
+  padding-inline-end: $select-chevron-gutter;
+  line-height: var(--line-height-tight);
+  background-color: var(--surface-2);
+  @include select-chevron-background;
   box-shadow: none;
-  border: none;
-  background-image: none;
-  background-color: inherit;
-  color: inherit;
+  border: 1px solid transparent;
+  border-bottom: 2px solid var(--input-border);
+  // Rounded top, squarer bottom: the Filled field reads as a tab of surface resting on its edge.
+  border-radius: var(--control-radius-button) var(--control-radius-button) var(--control-radius-input)
+    var(--control-radius-input);
+  color: var(--text);
+  // The two longhands, never the font shorthand, which would reset the line height pinned above.
   font-family: inherit;
   font-size: inherit;
   cursor: pointer;
-  line-height: inherit;
-  width: 100%;
-  outline: none;
-  padding: variables.$rem05;
+  // The fill stays the [disabled] tint every disabled control shares (reset/_html.scss), but the
+  // chevron comes back: a disabled select still reads as a select, and its stroke is already muted.
+  // Before the rtl flip below on purpose, so a disabled rtl select keeps its chevron on the left.
+  &:disabled {
+    @include select-chevron-background;
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  // The chevron sits at the inline END, so under rtl it moves to the left with the end padding.
+  // background-position has no logical keyword, which is why this one physical flip exists.
+  &:dir(rtl) {
+    background-position: left var(--control-padding-x) center;
+  }
+  &:hover:not(:disabled) {
+    border-block-start-color: var(--border);
+    border-inline-color: var(--border);
+  }
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-bottom-color: var(--focus-ring-color);
+  }
+  // After :focus-visible on purpose (same specificity, later source): the ring already says
+  // "focused", so the danger edge stays while the user corrects the value. --danger-text, not
+  // --danger-border: this edge is the control's only boundary, and --danger-border measures 1.79
+  // to 2.34:1 on --surface-2, under 1.4.11's 3:1, where --danger-text is 6.03:1 or better in all
+  // three themes.
+  &[aria-invalid="true"] {
+    border-bottom-color: var(--danger-text);
+  }
   &::-ms-expand {
     display: none;
   }
 }
 
-// can only update colors
+// Forced colors (a Windows contrast theme) keeps a url() background image but not its color: the
+// chevron's baked stroke ignores the user's palette and can vanish against their Canvas, while
+// appearance: none has already removed the native arrow. Handing the control back to the platform
+// restores that arrow in the user's own colors, and a full ButtonText border gives the select the
+// same edge on every side as any other native control. The disabled select is named too, because
+// its own chevron rule above outranks a bare element selector.
+@media (forced-colors: active) {
+  select,
+  select:disabled {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-image: none;
+    border: 1px solid ButtonText;
+  }
+}
+
+// The open list is still the platform's own, and the browser only lets a page set its colors. It
+// reads them from here, not from the select, so an option takes the opaque surface and the body
+// text explicitly: a select with a transparent fill (the Compact pill) would otherwise hand the
+// native list a transparent background, and the dark theme's light text could land on a white
+// OS list.
 option {
   position: relative;
-  color: inherit;
-  background-color: inherit;
+  color: var(--text);
+  background-color: var(--surface);
 }
 
 // add correct box sixing and remove padding

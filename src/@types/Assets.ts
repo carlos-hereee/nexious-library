@@ -13,7 +13,7 @@ export type AssetProps = {
   label?: string;
   link?: string;
   creditTo?: UnplashAsset;
-  theme?: string;
+  className?: string;
   // variable id
   uid?: string;
   sharedKey?: string;
@@ -24,7 +24,10 @@ export type AssetProps = {
 export type UnsplashProps = { creditTo: UnplashAsset };
 export interface HeroProps {
   hero: AssetProps;
-  theme?: string;
+  // Silences (or forces) this component's dev-mode error panel, overriding setDevMode and
+  // the NODE_ENV probe. Optional on every component that can render one. See utils/app/devMode.
+  isDev?: boolean;
+  className?: string;
   layout?: string;
   label?: string;
   isDisable?: boolean;
@@ -37,6 +40,13 @@ export interface HeroProps {
   // production S3 bucket, FUTURE_PLANS item 68) still paint. Only set this when a
   // caller actually needs a clean canvas read.
   crossOrigin?: boolean;
+  /**
+   * A second picture to try when `hero.url` fails to load, for example a stock photo behind a
+   * stored upload whose file is gone. It is tried once: if it fails too, or when it is absent or
+   * equals `hero.url`, the image shows its usual placeholder, so a load error can never loop.
+   * A missing `hero.url` is not a load failure and still shows the placeholder straight away.
+   */
+  fallbackSrc?: string;
 }
 export interface UserProps {
   hero?: string;
@@ -52,7 +62,7 @@ export interface UserProps {
 export interface TextBubbleProps {
   hero: AssetProps;
   data: { rating: number; title: string; body: string; data: string };
-  theme?: string;
+  className?: string;
   sender?: boolean;
   children?: React.ReactNode;
 }
@@ -67,7 +77,7 @@ export interface BubblyProps {
 export interface MediaProps {
   medias: AssetProps[];
   hero?: AssetProps;
-  theme?: string;
+  className?: string;
   label?: string;
   heading?: string;
 }
