@@ -10,7 +10,7 @@
 }
 .nxs-menu-glyph {
   font-size: var(--text-large);
-  line-height: 1;
+  line-height: var(--line-height-tight);
 }
 .nxs-menu-panel {
   position: absolute;

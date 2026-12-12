@@ -106,7 +106,7 @@
 .nxs-consent-label {
   color: var(--text);
   font-size: var(--text-small);
-  line-height: 1.5;
+  line-height: var(--line-height-base);
   cursor: pointer;
 }
 // Underlined, not color only: the policy names sit inside a sentence (WCAG 1.4.1).
@@ -119,5 +119,5 @@
   margin: 0;
   color: var(--danger-text);
   font-size: var(--text-small);
-  line-height: 1.4;
+  line-height: var(--line-height-base);
 }

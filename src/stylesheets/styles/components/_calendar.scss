@@ -112,14 +112,14 @@
   color: var(--status-on-pending);
   font-size: var(--text-extra-small);
   font-weight: var(--font-bold);
-  line-height: 1.5;
+  line-height: var(--line-height-base);
   text-align: center;
 }
 .calendar-year-month-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   font-size: var(--text-extra-small);
-  line-height: 1.7;
+  line-height: var(--line-height-base);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -214,7 +214,7 @@
   color: var(--status-on-pending);
   font-size: var(--text-extra-small);
   font-weight: var(--font-bold);
-  line-height: 1.5;
+  line-height: var(--line-height-base);
   text-align: center;
 }
 .event-list {
@@ -384,9 +384,15 @@
   letter-spacing: var(--tracking-overline);
   font-size: var(--text-extra-small);
 }
+// The date sits centered in a 2rem square, so today's filled disc stays round. The box comes from
+// the square, not the line height, which is a token like every other text line (2026-12 item 465).
 .calendar-day-header-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 2rem;
-  line-height: 2rem;
+  min-height: 2rem;
+  line-height: var(--line-height-tight);
   border-radius: var(--radius-full);
   color: var(--text);
   font-size: var(--text-large);
@@ -625,7 +631,7 @@
   .calendar-event-block {
     justify-content: center;
     padding-block: 0;
-    line-height: 1;
+    line-height: var(--line-height-tight);
   }
 }
 @container (min-height: 4.5rem) {

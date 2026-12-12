@@ -182,7 +182,7 @@
   margin: 0;
   color: inherit;
   font-size: var(--text-base);
-  line-height: 1.55;
+  line-height: var(--line-height-base);
   opacity: 0.88;
 }
 
@@ -500,7 +500,7 @@
 .post-detail-body {
   max-width: 70ch;
   font-size: var(--text-large);
-  line-height: 1.7;
+  line-height: var(--line-height-base);
   opacity: 0.9;
 
   p + p {

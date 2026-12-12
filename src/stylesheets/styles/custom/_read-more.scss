@@ -43,13 +43,15 @@
 .read-more-trigger {
   cursor: pointer;
   display: inline-block;
-  padding-block: 0;
+  // The block padding plus the 1.5 base line box (owner D4, 2026-12 item 465) keeps the chip the
+  // height the old line-height: 2 gave it.
+  padding-block: var(--space-extra-small);
   padding-inline: var(--space-small);
   margin-left: auto;
   width: max-content;
   color: var(--text-secondary);
   font-size: var(--text-small);
-  line-height: 2;
+  line-height: var(--line-height-base);
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
 }
