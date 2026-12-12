@@ -54,7 +54,7 @@ th,
 td {
   border: 1px solid var(--border);
   padding: var(--space-small); /* Tight cells are the small-screen default */
-  font-size: var(--text-small); /* Smaller cell text is the small-screen default */
+  font-size: var(--type-body-small-size); /* Smaller cell text is the small-screen default */
   text-align: left;
 }
 
@@ -89,7 +89,7 @@ thead th {
   background-color: var(--surface);
   background-image: linear-gradient(var(--table-header-bg), var(--table-header-bg));
   box-shadow: inset 0 -1px 0 var(--border);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
@@ -156,7 +156,7 @@ tfoot {
 }
 
 .table-title {
-  font-size: var(--text-large);
+  font-size: var(--type-card-title-size);
   font-weight: var(--font-bold);
   margin-bottom: var(--space-small);
 }
@@ -164,13 +164,13 @@ tfoot {
 // Same defect as the cells above, one layer out: #666 and #999 are light-mode literals that
 // invert to unreadable on a dark page (#999 lands near 2.8:1 on white to begin with).
 .table-subtitle {
-  font-size: var(--text-base);
+  font-size: var(--type-body-size);
   color: var(--text-secondary);
   margin-bottom: var(--space-medium);
 }
 
 .table-details {
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   color: var(--text-secondary);
   margin-top: var(--space-small);
 }
@@ -191,13 +191,13 @@ tfoot {
     font-size: inherit;
   }
   .table-title {
-    font-size: var(--text-2x-large);
+    font-size: var(--type-section-title-size);
   }
   .table-subtitle {
-    font-size: var(--text-large);
+    font-size: var(--type-body-size);
   }
   .table-details {
-    font-size: var(--text-small);
+    font-size: var(--type-body-small-size);
   }
 }
 

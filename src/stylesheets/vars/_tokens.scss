@@ -159,18 +159,6 @@
   --type-scale-body: 1rem;
   --type-scale-title: 1.25rem;
   --type-scale-display: 2rem;
-  // Alias for 2026-12 item 465; Phase 4 deletes the steps. The nine old steps point at the
-  // nearest of the four sizes so every rule that still reads one obeys the scale today, while
-  // Phases 3 and 4 move each use to the type role for its job.
-  --text-extra-small: var(--type-scale-small);
-  --text-small: var(--type-scale-small);
-  --text-base: var(--type-scale-body);
-  --text-large: var(--type-scale-body);
-  --text-extra-large: var(--type-scale-title);
-  --text-2x-large: var(--type-scale-title);
-  --text-3x-large: var(--type-scale-display);
-  --text-4x-large: var(--type-scale-display);
-  --text-5x-large: var(--type-scale-display);
   --line-height-tight: 1.2;
   --line-height-base: 1.5;
   // The overline/eyebrow tracking (12px, 600, uppercase). One token so a field label and a

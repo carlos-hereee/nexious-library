@@ -1,9 +1,8 @@
 // ── Heading ramp ────────────────────────────────────────────────────────────────
 // Every size here was previously the browser's own default (2 / 1.5 / 1.17 / 1 / 0.83 / 0.67rem),
-// which means the library shipped a type scale it did not choose and the --text-* ramp it DID
-// choose reached only the components that opted in. h1 through h4 now take the four steps the
-// design language assigns them; h5 and h6 continue the ladder downward so they stay smaller than
-// body text, which is the role they are actually used in.
+// which means the library shipped a type scale it did not choose. Each heading now reads the type
+// role for its job on the four size scale (2026-12 item 465): h1 the page title, h2 and h3 the
+// section title, h4 the card title, h5 and h6 the caption, the role they are actually used in.
 //
 // The line-heights were the louder half of the problem: an h1 at 2.25 put roughly 40px of leading
 // around a 32px word, so a page of headings breathed far more than anything under it. Headings sit
@@ -11,30 +10,30 @@
 // down the ramp, but the token vocabulary is closed and has only tight (1.2) and base (1.5), so
 // tight is the nearest existing step for all four rather than four new numbers.
 h1 {
-  font-size: var(--text-3x-large);
+  font-size: var(--type-page-title-size);
   line-height: var(--line-height-tight);
   // Keep h1 margins consistent, even when nested: the UA gives a nested h1 a different margin
   // (and font-size) than a top level one, which is the drift this pins shut.
   margin: var(--space-medium) 0;
 }
 h2 {
-  font-size: var(--text-2x-large);
+  font-size: var(--type-section-title-size);
   line-height: var(--line-height-tight);
 }
 h3 {
-  font-size: var(--text-extra-large);
+  font-size: var(--type-section-title-size);
   line-height: var(--line-height-tight);
 }
 h4 {
-  font-size: var(--text-large);
+  font-size: var(--type-card-title-size);
   line-height: var(--line-height-tight);
 }
 h5 {
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   line-height: var(--line-height-tight);
 }
 h6 {
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   // Was line-height: 1, which clips descenders on a g or a y at this size.
   line-height: var(--line-height-tight);
 }

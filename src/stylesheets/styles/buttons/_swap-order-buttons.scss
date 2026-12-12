@@ -20,7 +20,7 @@
   max-width: none;
   // One step above the button's label size, so the glyph reads as the button's content rather
   // than as a caption inside it.
-  font-size: var(--text-base);
+  font-size: var(--type-body-size);
   @include mixins.focus-ring;
 
   @include mixins.respond-from(mobile) {

@@ -12,7 +12,7 @@
 // focus treatment; it had none, and its only affordance was the cursor.
 .container-btn {
   cursor: pointer;
-  font-size: var(--text-2x-large);
+  font-size: var(--type-section-title-size);
   max-width: fit-content;
   @include mixins.focus-ring;
 }

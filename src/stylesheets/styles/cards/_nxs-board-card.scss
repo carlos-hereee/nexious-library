@@ -20,7 +20,7 @@
 }
 // The title wraps on a board: a task name cut to one line hides the very thing a column scans for.
 .nxs-board-card .nxs-card-title {
-  font-size: var(--text-base);
+  font-size: var(--type-card-title-size);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -30,7 +30,7 @@
   align-items: center;
   gap: var(--space-small);
   color: var(--text-secondary);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
 }
 .nxs-board-card-badges {
   display: flex;

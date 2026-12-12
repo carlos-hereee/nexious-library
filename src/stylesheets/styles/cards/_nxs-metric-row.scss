@@ -19,7 +19,7 @@
 }
 .nxs-stat-label {
   margin: 0;
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -28,7 +28,7 @@
 // Tabular figures keep digits aligned as values update.
 .nxs-stat-value {
   margin: 0;
-  font-size: var(--text-3x-large);
+  font-size: var(--type-display-size);
   font-weight: var(--font-bold);
   line-height: var(--line-height-tight);
   color: var(--main-brand-color);
@@ -43,14 +43,14 @@
 // value pair. Ported from the client's .cu-stat-subject.
 .nxs-stat-subject {
   margin: 0;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-base);
   color: var(--text);
 }
 .nxs-stat-hint {
   margin: 0;
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   color: var(--text-muted);
 }
 // The direction maps to the status text tokens so up and down theme in both modes; the word for
@@ -62,7 +62,7 @@
   align-self: flex-start;
   padding: var(--space-extra-small) var(--space-small);
   border-radius: var(--radius-medium);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
@@ -114,6 +114,6 @@
     gap: calc(var(--space-large) + var(--space-stack-extra)) var(--space-medium-small);
   }
   .nxs-stat-value {
-    font-size: var(--text-2x-large);
+    font-size: var(--type-section-title-size);
   }
 }

@@ -56,7 +56,7 @@
 
 .skeleton-text .skeleton-bar,
 .skeleton-page .skeleton-bar {
-  height: var(--text-base);
+  height: var(--type-body-size);
 }
 
 // The short last line is what makes a stack of bars read as a paragraph rather than as a
@@ -68,7 +68,7 @@
 
 // The page header bar: the title block, not a body line, so it is taller and short.
 .skeleton-page .skeleton-bar-header {
-  height: var(--text-3x-large);
+  height: var(--type-page-title-size);
   width: 40%;
   border-radius: var(--radius-medium);
 }
@@ -111,12 +111,12 @@
 }
 
 .nxs-skeleton-cell-bar {
-  height: var(--text-small);
+  height: var(--type-body-small-size);
   border-radius: var(--radius-small);
 }
 
 .nxs-skeleton-cell-pill {
-  height: var(--text-large);
+  height: var(--type-body-size);
   border-radius: var(--radius-full);
 }
 
@@ -142,13 +142,13 @@
   justify-content: center;
   // 24px, the small end of the design language's 24 to 32 range. Quiet on purpose: the glyph
   // orients the reader, the headline and the action are what they act on.
-  font-size: var(--text-2x-large);
+  font-size: var(--type-section-title-size);
   color: var(--text-muted);
 }
 
 .empty-state-heading {
   margin: 0;
-  font-size: var(--text-large);
+  font-size: var(--type-card-title-size);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-tight);
   color: var(--text);
@@ -157,7 +157,7 @@
 .empty-state-message {
   margin: 0;
   max-width: var(--max-card-width);
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   line-height: var(--line-height-base);
   color: var(--text-secondary);
 }

@@ -55,7 +55,7 @@
 .nxs-card-title {
   margin: 0;
   max-width: 100%;
-  font-size: var(--text-large);
+  font-size: var(--type-card-title-size);
   font-weight: var(--font-semibold);
   color: var(--text);
   overflow: hidden;
@@ -64,7 +64,7 @@
 }
 .nxs-card-subtitle {
   margin: 0;
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   color: var(--text-secondary);
 }
 .nxs-card-body {

@@ -11,7 +11,7 @@
 // when the SCSS gains a token this file does not account for. Change the SCSS first, then this.
 //
 // Keys are the token names in camelCase with the group prefix dropped: --space-medium is
-// space.medium, --text-2x-large is fontSize["2xLarge"], --main-brand-color is
+// space.medium, --type-scale-body is typeScale.body, --main-brand-color is
 // color.light.mainBrandColor.
 
 /** The spacing scale in px (16px per rem), --space-*. */
@@ -37,23 +37,6 @@ export const typeScale = {
   body: 16,
   title: 20,
   display: 32,
-} as const;
-
-/**
- * The old --text-* size steps in px, each aliased to the nearest of the four typeScale sizes
- * (2026-12 item 465). Alias for 2026-12 item 465; Phase 4 deletes the steps, and this group with
- * them, so native code reads typeScale or a type role instead.
- */
-export const fontSize = {
-  extraSmall: 14,
-  small: 14,
-  base: 16,
-  large: 16,
-  extraLarge: 20,
-  "2xLarge": 20,
-  "3xLarge": 32,
-  "4xLarge": 32,
-  "5xLarge": 32,
 } as const;
 
 /** The font weights, --font-*. */

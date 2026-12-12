@@ -65,7 +65,7 @@
 }
 
 // The keyword `xx-large` is whatever the UA decides it is (about 32px), which is why the class
-// named "3x" and the --text-3x-large token were never actually the same size. It reads the ramp now.
+// named "3x" and the old 3x size step were never actually the same size. It reads the display role now.
 .size-3x {
-  font-size: var(--text-3x-large);
+  font-size: var(--type-display-size);
 }

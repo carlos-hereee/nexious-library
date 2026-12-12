@@ -317,7 +317,7 @@ describe.each(allThemes)("WCAG contrast: %s theme", (theme) => {
       //
       // It was never a large-text exemption: .text-mute in styles/_typography.scss sets the color
       // with NO font-size, so it lands at whatever size it is used, and .post-card-handle and
-      // .post-card-date pin it at --text-small (14px), under the 18.66px-bold / 24px threshold.
+      // .post-card-date pin it at the caption role size (14px), under the 18.66px-bold / 24px threshold.
       assertContrast(theme, "--text-muted", surface, BODY_TEXT_AA, "1.4.3");
     });
   });

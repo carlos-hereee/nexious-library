@@ -154,7 +154,7 @@
   border-radius: var(--radius-full);
   background: var(--border);
   color: var(--text);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   flex-shrink: 0;
 }
@@ -189,7 +189,7 @@
 
 .form-steps-status {
   margin: var(--space-small) 0 0;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-secondary);
   text-align: center;
 }

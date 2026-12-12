@@ -25,13 +25,13 @@
   border-radius: var(--radius-full);
   background-color: var(--info-bg);
   color: var(--info-text);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-medium);
 }
 .nxs-event-card-location {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
 }
 // A row's when line sits in ListRow's one line subtitle; let it wrap rather than cut a date.
 .nxs-event-card-row .nxs-list-row-subtitle {

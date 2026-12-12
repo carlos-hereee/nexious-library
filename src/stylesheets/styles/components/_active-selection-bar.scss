@@ -3,7 +3,7 @@
 // Promoted from nexious-client's `.study-deck-bar` family (study.css), which skinned the bar
 // before the component moved here. Ported with neutral library tokens in place of the study
 // theme's: a consumer with a themed surface restyles it from its own sheet, through the parts'
-// classes. The client's 13px type is `--text-small` here, the nearest step on the scale.
+// classes. The client's 13px type is the caption role here, the nearest size on the four size scale.
 
 .nxs-active-selection-bar {
   display: flex;
@@ -18,7 +18,7 @@
 }
 
 .nxs-active-selection-bar-label {
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-secondary);
 }
 
@@ -36,7 +36,7 @@
   border: none;
   width: fit-content;
   color: var(--main-brand-color);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   cursor: pointer;
   padding: var(--space-extra-small) var(--space-small);
   @include mixins.focus-ring;

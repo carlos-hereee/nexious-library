@@ -45,7 +45,7 @@
   background: none;
   color: var(--text-secondary);
   font: inherit;
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-tight);
   cursor: pointer;
@@ -61,7 +61,7 @@
   width: 2.75rem;
   height: 1.75rem;
   border-radius: var(--radius-full);
-  font-size: var(--text-large);
+  font-size: var(--type-body-size);
   transition: background-color var(--transition-fast);
 }
 .nxs-tabbar-item-active {
@@ -127,7 +127,7 @@
 }
 .nxs-more-title {
   margin: 0;
-  font-size: var(--text-large);
+  font-size: var(--type-card-title-size);
   font-weight: var(--font-semibold);
   color: var(--text);
 }
@@ -137,7 +137,7 @@
 .nxs-more-overline {
   margin: 0;
   margin-bottom: var(--space-small);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
@@ -164,7 +164,7 @@
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-tight);
   text-align: center;
@@ -179,7 +179,7 @@
   border-radius: var(--radius-medium);
   background-color: var(--surface-2);
   color: var(--text);
-  font-size: var(--text-large);
+  font-size: var(--type-body-size);
 }
 .nxs-more-item[aria-current="page"] {
   color: var(--main-brand-color);

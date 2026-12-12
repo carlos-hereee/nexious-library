@@ -44,7 +44,7 @@
 }
 .nxs-rank-list-meta {
   color: var(--text-muted);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
 }
 // --text, not the brand color: the brand is per tenant and carries no contrast guarantee behind a
 // number that must be read.
@@ -57,7 +57,7 @@
 .nxs-rank-list-empty {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
 }
 
 .nxs-bar-chart {
@@ -97,13 +97,13 @@
 }
 .nxs-bar-chart-tick-value {
   color: var(--text);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   font-variant-numeric: tabular-nums;
 }
 .nxs-bar-chart-tick-label {
   color: var(--text-muted);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
 }
 // The wide window fallback: the first and last label only, so labels never collide.
 .nxs-bar-chart-range {

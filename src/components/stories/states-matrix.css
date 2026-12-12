@@ -19,14 +19,14 @@
 
 .sb-matrix-title {
   margin: 0;
-  font-size: var(--text-large);
+  font-size: var(--type-card-title-size);
   font-weight: var(--font-semibold);
 }
 
 .sb-matrix-note {
   margin: 0;
   max-width: 60ch;
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   color: var(--text-secondary);
 }
 
@@ -42,7 +42,7 @@
 }
 
 .sb-matrix-heading {
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 
 .sb-matrix-rowlabel {
   align-self: center;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -95,7 +95,7 @@
 
 .sb-alignment-legend {
   margin: 0 0 var(--space-small);
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   color: var(--text-secondary);
 }
 
@@ -125,7 +125,7 @@
 
 .sb-frame-label {
   margin: 0 0 var(--space-small);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-overline);
   text-transform: uppercase;

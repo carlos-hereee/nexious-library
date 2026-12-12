@@ -31,7 +31,7 @@
   flex-direction: column;
   gap: var(--space-small);
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   line-height: var(--line-height-base);
   text-align: left;
   // Long shapes and snippets scroll inside their own boxes; the panel itself never
@@ -69,7 +69,7 @@
 // tuned for AA on --surface, and on the deep --danger-bg of dark mode it drops under it.
 .nxs-dev-error-origin {
   color: var(--text-secondary);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   margin-left: var(--space-extra-small);
 }
 
@@ -77,7 +77,7 @@
   margin: 0;
   color: var(--danger-text);
   font-weight: var(--font-bold);
-  font-size: var(--text-base);
+  font-size: var(--type-card-title-size);
 }
 
 // ── The leading received / expected pair ──
@@ -91,7 +91,7 @@
 
   dt {
     color: var(--text-secondary);
-    font-size: var(--text-extra-small);
+    font-size: var(--type-caption-size);
   }
   dd {
     margin: 0;
@@ -161,14 +161,14 @@
   color: var(--text);
   // Prose, unlike the code around it, reads better in the app's own face.
   font-family: inherit;
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
 }
 
 .nxs-dev-error-label {
   display: block;
   margin-top: var(--space-medium-small);
   color: var(--text-secondary);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-bold);
   letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
@@ -208,7 +208,7 @@
 .nxs-dev-error-prop-desc {
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
 }
 
 // ── Copyable example ──
@@ -227,7 +227,7 @@
   color: var(--text-secondary);
   padding: var(--control-padding-y-small) var(--control-padding-x-small);
   font: inherit;
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
   // The library reset sets `button { width: 100%; max-width: 250px }` on the bare tag, and
@@ -255,7 +255,7 @@
   // because a sideways scroll is banned by rule 24 and copying a wrapped line copies it whole.
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
 }
 
 // A hint IS a warning in everything but name, so it stops improvising an amber-on-sunken
@@ -268,7 +268,7 @@
   border-left: 2px solid var(--warn-border);
   border-radius: var(--radius-medium);
   color: var(--warn-text);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   // Runtime hints (the live icon-key list) can be long; wrap them.
   word-break: break-word;
 }
@@ -284,7 +284,7 @@
     list-style: none;
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: var(--text-extra-small);
+    font-size: var(--type-body-small-size);
     margin-bottom: var(--space-extra-small);
     padding-left: calc(var(--space-medium) * 1.1);
     text-indent: -1.1rem;
@@ -298,7 +298,7 @@
 .nxs-dev-error-docs {
   margin-top: var(--space-medium-small);
   color: var(--info-text);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   text-decoration: none;
   @include mixins.focus-ring;
   &:hover {

@@ -38,7 +38,7 @@
 // so a settings group and a card never label themselves at two different sizes.
 .panel-title {
   margin: 0;
-  font-size: var(--text-extra-large);
+  font-size: var(--type-section-title-size);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-tight);
 }

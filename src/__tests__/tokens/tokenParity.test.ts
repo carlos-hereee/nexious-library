@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { color, fontSize, fontWeight, layout, lineHeight, radius, shadow, space, type, typeScale } from "../../tokens";
+import { color, fontWeight, layout, lineHeight, radius, shadow, space, type, typeScale } from "../../tokens";
 
 // ── Why this file exists ─────────────────────────────────────────────────────────
 // src/tokens/index.ts is a hand kept mirror of vars/_tokens.scss and vars/_control.scss for native
@@ -119,11 +119,9 @@ const themes = readThemeMaps();
 const resolved = (theme: ThemeName, name: string): string => resolveValue(themes[theme], themes[theme][name]);
 
 // ── The classification ───────────────────────────────────────────────────────────
-// Each SCSS token lands in exactly one TS group by name, colors by value. The scale patterns are
-// explicit because --text-secondary is a color while --text-small is a size: a bare `--text-`
-// prefix test would put them in the same bucket.
+// Each SCSS token lands in exactly one TS group by name, colors by value. The --text-* names left
+// (--text-secondary, --text-muted) are colors, so no size group matches a `--text-` prefix.
 
-const FONT_SIZE_PATTERN = /^--text-(extra-small|small|base|large|extra-large|\dx-large)$/;
 const FONT_WEIGHT_VALUE = /^\d+$/;
 const TYPE_ROLE_PATTERN = /^--type-([a-z-]+)-(size|weight|line-height)$/;
 const LAYOUT_TOKENS = ["--content-max", "--measure", "--max-card-width", "--rail-width"];
@@ -184,7 +182,6 @@ type Expected = { group: string; key: string; value: string | number };
 /** Where a non color SCSS token is expected in the TS module, or null when it is not a scale token. */
 const classifyScale = (name: string, value: string): Expected | null => {
   if (name.startsWith("--space-")) return { group: "space", key: kebabToCamel(name.slice(8)), value: toPx(value) ?? value };
-  if (FONT_SIZE_PATTERN.test(name)) return { group: "fontSize", key: kebabToCamel(name.slice(7)), value: toPx(value) ?? value };
   if (name.startsWith("--type-scale-")) return { group: "typeScale", key: kebabToCamel(name.slice(13)), value: toPx(value) ?? value };
   // A --font-* token is a weight only when its value is a bare number: the display family stacks
   // share the prefix, and Number() of a family stack is NaN, never a weight.
@@ -198,7 +195,6 @@ const classifyScale = (name: string, value: string): Expected | null => {
 
 const SCALE_GROUPS: Record<string, Record<string, string | number>> = {
   space,
-  fontSize,
   typeScale,
   fontWeight,
   lineHeight,

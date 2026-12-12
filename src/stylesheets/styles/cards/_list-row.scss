@@ -65,7 +65,7 @@
 }
 .nxs-list-row-title {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--type-card-title-size);
   font-weight: var(--font-semibold);
   color: var(--text);
   overflow: hidden;
@@ -74,7 +74,7 @@
 }
 .nxs-list-row-subtitle {
   margin: 0;
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -89,7 +89,7 @@
   flex: none;
   margin-left: auto;
   color: var(--text-secondary);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
 }
 // Raised above the stretched link, or its buttons could never be pressed.
 .nxs-list-row-actions {

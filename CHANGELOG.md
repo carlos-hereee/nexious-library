@@ -32,10 +32,38 @@ every heading role. The owner picks the version level at publish.
   `--line-height-tight` (1.2).
 - **The nine `--text-*` steps are aliases** of the nearest scale size: extra small and small to
   small, base and large to body, extra large and 2x large to title, 3x, 4x and 5x large to display.
-  A later phase of item 465 removes them.
+  Phase 4 below removes them.
 - **Breaking, `nexious-library/tokens`:** every `type` role takes the sizes and line heights above
   (hero 36 to 32, display 48 to 32, title large 36 to 32, page title 30 to 32, card title 18 to 16,
   caption 12 to 14), and every `fontSize` step takes its alias value.
+
+### The nine size steps are removed (2026-12 item 465, Phase 4)
+
+A breaking change for any consumer that reads a size step or `fontSize`; the owner picks the
+version level at publish.
+
+#### Removed
+
+- **Breaking: the nine `--text-*` size steps** (`--text-extra-small`, `--text-small`,
+  `--text-base`, `--text-large`, `--text-extra-large`, `--text-2x-large`, `--text-3x-large`,
+  `--text-4x-large`, `--text-5x-large`) are gone from `_tokens.scss`. Consumers set type through
+  the type roles (`--type-<role>-size`, `-weight`, `-line-height`). The color tokens
+  `--text-secondary` and `--text-muted` are unchanged.
+- **Breaking, `nexious-library/tokens`:** the `fontSize` export is removed. Native code reads
+  `typeScale` or a `type` role instead.
+
+#### Changed
+
+- **Every library rule reads a type role.** The 146 size step uses move to the role for the
+  element's job (labels, meta, badges and controls on caption; card and row titles on card title;
+  panel and section headings on section title; headings h1 to h6 on page title, section title,
+  card title and caption). Each lands on the size its alias already rendered, so nothing changes
+  size.
+- **`body` reads `line-height: var(--line-height-base)`,** so text with no type role reads 1.5
+  instead of the browser's normal.
+- **`npm run lint:css` is the type scale guard:** `font-size` allows only a type role size,
+  `inherit` and `0`; `line-height` allows only `--line-height-base`, `--line-height-tight`, a type
+  role line height, `inherit`, `normal` and `0`.
 
 ## [5.5.0-next.3] - 2026-12-12
 

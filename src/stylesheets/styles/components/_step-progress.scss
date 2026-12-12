@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-extra-small);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-muted);
 }
 
@@ -45,7 +45,7 @@
   height: 1.5rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
 }
 
 // The label on a brand fill reads --on-brand-color, the token that FLIPS with the brand: white on
@@ -90,6 +90,6 @@
 
 .nxs-step-progress-stepof {
   margin: 0;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-muted);
 }

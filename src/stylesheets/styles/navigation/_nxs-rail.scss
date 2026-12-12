@@ -43,7 +43,7 @@
   margin: var(--space-medium) 0 0;
   padding: var(--space-small) var(--space-small) 0;
   border-top: 1px solid var(--surface-edge);
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
@@ -94,12 +94,12 @@
   place-items: center;
   flex-shrink: 0;
   width: 1.5rem;
-  font-size: var(--text-large);
+  font-size: var(--type-body-size);
 }
 .nxs-rail-label {
   flex: 1;
   min-width: 0;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
 }
 
 // With a footer the rail grows to the viewport so the footer lands in the bottom corner instead of
@@ -168,7 +168,7 @@
     clip-path: inset(50%);
   }
   .nxs-rail-icon {
-    font-size: var(--text-extra-large);
+    font-size: var(--type-section-title-size);
   }
   .nxs-rail-footer {
     flex-basis: 100%;

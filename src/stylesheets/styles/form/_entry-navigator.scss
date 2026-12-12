@@ -168,7 +168,7 @@ $rail-max-height: 280px;
 }
 .entry-rail-placeholder {
   font-weight: var(--font-semibold);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-secondary);
   // A derived label ("Wednesday") can be longer than its tile. Clip rather than wrap, since the
   // full string is already on the button's title and aria-label.
@@ -177,7 +177,7 @@ $rail-max-height: 280px;
   white-space: nowrap;
 }
 .entry-rail-count {
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-secondary);
   text-align: center;
 }

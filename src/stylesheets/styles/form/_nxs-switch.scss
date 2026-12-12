@@ -77,7 +77,7 @@
 }
 .nxs-toggle-row-help {
   color: var(--text-secondary);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
 }
 
 .nxs-consent {
@@ -105,7 +105,7 @@
 // --text, not a muted token: this is the sentence the reader agrees to, so it is content.
 .nxs-consent-label {
   color: var(--text);
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   line-height: var(--line-height-base);
   cursor: pointer;
 }
@@ -118,6 +118,6 @@
 .nxs-consent-error {
   margin: 0;
   color: var(--danger-text);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   line-height: var(--line-height-base);
 }

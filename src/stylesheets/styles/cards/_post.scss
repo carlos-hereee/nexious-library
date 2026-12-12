@@ -115,14 +115,14 @@
 // .form-step-name reached for a localized step name.
 .post-card-handle {
   color: var(--text-muted);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .post-card-date {
   color: var(--text-muted);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   flex-shrink: 0;
 }
 
@@ -150,13 +150,13 @@
 
 .post-card-title-text {
   margin: 0;
-  font-size: var(--text-large);
+  font-size: var(--type-card-title-size);
   font-weight: var(--font-bold);
   line-height: var(--line-height-tight);
   letter-spacing: -0.01em;
 
   @include mixin.respond-from(mobile) {
-    font-size: var(--text-extra-large);
+    font-size: var(--type-section-title-size);
   }
 }
 
@@ -181,7 +181,7 @@
 .post-card-body {
   margin: 0;
   color: inherit;
-  font-size: var(--text-base);
+  font-size: var(--type-body-size);
   line-height: var(--line-height-base);
   opacity: 0.88;
 }
@@ -214,7 +214,7 @@
 }
 
 .post-card-tag {
-  font-size: var(--text-extra-small);
+  font-size: var(--type-caption-size);
   color: var(--text-muted);
 
   &::before {
@@ -250,7 +250,7 @@
   color: inherit;
   cursor: pointer;
   font: inherit;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   transition: background-color var(--transition-fast), color var(--transition-fast);
 
   &:hover {
@@ -267,7 +267,7 @@
 
 .post-card-reaction-count {
   font-weight: var(--font-semibold);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
 }
 
 // --danger-text rather than the $danger accent: this is destructive text on a surface, and
@@ -362,7 +362,7 @@
   display: inline-flex;
   gap: var(--space-small);
   align-items: center;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-muted);
 }
 
@@ -375,7 +375,7 @@
 }
 
 .post-row-preview {
-  font-size: var(--text-small);
+  font-size: var(--type-body-small-size);
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -482,24 +482,24 @@
 
 .post-detail-date {
   color: var(--text-muted);
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
 }
 
 .post-detail-title {
   margin: 0;
-  font-size: var(--text-2x-large);
+  font-size: var(--type-section-title-size);
   font-weight: var(--font-bold);
   line-height: var(--line-height-tight);
   letter-spacing: -0.02em;
 
   @include mixin.respond-from(mobile) {
-    font-size: var(--text-3x-large);
+    font-size: var(--type-page-title-size);
   }
 }
 
 .post-detail-body {
   max-width: 70ch;
-  font-size: var(--text-large);
+  font-size: var(--type-body-size);
   line-height: var(--line-height-base);
   opacity: 0.9;
 
@@ -518,7 +518,7 @@
 }
 
 .post-detail-tag {
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-muted);
 }
 
@@ -549,7 +549,7 @@
   color: inherit;
   cursor: pointer;
   font: inherit;
-  font-size: var(--text-base);
+  font-size: var(--type-body-size);
   transition: background-color var(--transition-fast), color var(--transition-fast);
 
   &:hover {

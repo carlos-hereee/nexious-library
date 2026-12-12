@@ -55,7 +55,7 @@
 
 .field-help {
   margin: 0;
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--text-secondary);
 }
 
@@ -70,7 +70,7 @@
 // forwarded after custom is not true, so the two-class selector below settles it explicitly).
 .required.field-error,
 .field-error {
-  font-size: var(--text-small);
+  font-size: var(--type-caption-size);
   color: var(--danger-text);
 }
 
