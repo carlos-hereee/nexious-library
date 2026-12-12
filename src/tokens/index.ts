@@ -28,17 +28,32 @@ export const space = {
   stackExtra: 4,
 } as const;
 
-/** The type scale in px (16px per rem), the --text-* size steps. */
+/**
+ * The four type sizes in px (16px per rem), --type-scale-*: the only sizes the platform sets text
+ * in (2026-12 item 465). The type roles below read these.
+ */
+export const typeScale = {
+  small: 14,
+  body: 16,
+  title: 20,
+  display: 32,
+} as const;
+
+/**
+ * The old --text-* size steps in px, each aliased to the nearest of the four typeScale sizes
+ * (2026-12 item 465). Alias for 2026-12 item 465; Phase 4 deletes the steps, and this group with
+ * them, so native code reads typeScale or a type role instead.
+ */
 export const fontSize = {
-  extraSmall: 12,
+  extraSmall: 14,
   small: 14,
   base: 16,
-  large: 18,
+  large: 16,
   extraLarge: 20,
-  "2xLarge": 24,
-  "3xLarge": 30,
-  "4xLarge": 36,
-  "5xLarge": 48,
+  "2xLarge": 20,
+  "3xLarge": 32,
+  "4xLarge": 32,
+  "5xLarge": 32,
 } as const;
 
 /** The font weights, --font-*. */
@@ -61,17 +76,16 @@ export const lineHeight = {
  * size * lineHeight.
  */
 export const type = {
-  // --type-hero-size is a CSS clamp(); native has one width and scales text by the OS setting, so it
-  // takes the clamp's floor, --text-4x-large (tokenParity.test.ts reads the floor the same way).
-  hero: { size: 36, weight: 700, lineHeight: 1.05 },
-  display: { size: 48, weight: 700, lineHeight: 1.1 },
-  titleLarge: { size: 36, weight: 700, lineHeight: 1.15 },
-  pageTitle: { size: 30, weight: 700, lineHeight: 1.2 },
-  sectionTitle: { size: 20, weight: 600, lineHeight: 1.3 },
-  cardTitle: { size: 18, weight: 600, lineHeight: 1.35 },
-  body: { size: 16, weight: 400, lineHeight: 1.6 },
+  // The hero is fixed at the display size, never fluid (2026-12 item 465, D5).
+  hero: { size: 32, weight: 700, lineHeight: 1.2 },
+  display: { size: 32, weight: 700, lineHeight: 1.2 },
+  titleLarge: { size: 32, weight: 700, lineHeight: 1.2 },
+  pageTitle: { size: 32, weight: 700, lineHeight: 1.2 },
+  sectionTitle: { size: 20, weight: 600, lineHeight: 1.2 },
+  cardTitle: { size: 16, weight: 600, lineHeight: 1.2 },
+  body: { size: 16, weight: 400, lineHeight: 1.5 },
   bodySmall: { size: 14, weight: 400, lineHeight: 1.5 },
-  caption: { size: 12, weight: 500, lineHeight: 1.4 },
+  caption: { size: 14, weight: 500, lineHeight: 1.5 },
 } as const;
 
 /** The radius scale in px, --radius-*. */

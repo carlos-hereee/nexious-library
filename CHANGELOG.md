@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Four type sizes, 1.5 and 1.2 line heights (2026-12 item 465, Phase 1)
+
+A breaking change for `nexious-library/tokens` and a visual change to every surface: text now
+renders in four sizes, 14, 16, 20 and 32px, with a 1.5 line height for reading roles and 1.2 for
+every heading role. The owner picks the version level at publish.
+
+#### Added
+
+- **Four scale tokens:** `--type-scale-small` (0.875rem), `--type-scale-body` (1rem),
+  `--type-scale-title` (1.25rem) and `--type-scale-display` (2rem), mirrored in
+  `nexious-library/tokens` as the new `typeScale` group.
+
+#### Changed
+
+- **The type roles read the four sizes.** Caption and body small take the small size, body and
+  card title the body size (a card title stands apart by its semibold weight), section title the
+  title size, and page title, title large, display and hero the display size. The hero is fixed at
+  32px; its `clamp()` is gone. Weights are unchanged.
+- **Role line heights are two tokens.** Body, body small and caption read `--line-height-base`
+  (1.5); display, hero, title large, page title, section title and card title read
+  `--line-height-tight` (1.2).
+- **The nine `--text-*` steps are aliases** of the nearest scale size: extra small and small to
+  small, base and large to body, extra large and 2x large to title, 3x, 4x and 5x large to display.
+  A later phase of item 465 removes them.
+- **Breaking, `nexious-library/tokens`:** every `type` role takes the sizes and line heights above
+  (hero 36 to 32, display 48 to 32, title large 36 to 32, page title 30 to 32, card title 18 to 16,
+  caption 12 to 14), and every `fontSize` step takes its alias value.
+
+## [5.5.0-next.3] - 2026-12-12
+
 ### A button draws no border, except one outlined call to action (the owner's platform rule)
 
 A minor release: one new class, and a visual change to every library button. No prop, class or

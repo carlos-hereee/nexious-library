@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { color, fontSize, fontWeight, layout, lineHeight, radius, shadow, space, type } from "../../tokens";
+import { color, fontSize, fontWeight, layout, lineHeight, radius, shadow, space, type, typeScale } from "../../tokens";
 
 // ── Why this file exists ─────────────────────────────────────────────────────────
 // src/tokens/index.ts is a hand kept mirror of vars/_tokens.scss and vars/_control.scss for native
@@ -185,6 +185,7 @@ type Expected = { group: string; key: string; value: string | number };
 const classifyScale = (name: string, value: string): Expected | null => {
   if (name.startsWith("--space-")) return { group: "space", key: kebabToCamel(name.slice(8)), value: toPx(value) ?? value };
   if (FONT_SIZE_PATTERN.test(name)) return { group: "fontSize", key: kebabToCamel(name.slice(7)), value: toPx(value) ?? value };
+  if (name.startsWith("--type-scale-")) return { group: "typeScale", key: kebabToCamel(name.slice(13)), value: toPx(value) ?? value };
   // A --font-* token is a weight only when its value is a bare number: the display family stacks
   // share the prefix, and Number() of a family stack is NaN, never a weight.
   if (name.startsWith("--font-") && FONT_WEIGHT_VALUE.test(value)) return { group: "fontWeight", key: kebabToCamel(name.slice(7)), value: Number(value) };
@@ -198,6 +199,7 @@ const classifyScale = (name: string, value: string): Expected | null => {
 const SCALE_GROUPS: Record<string, Record<string, string | number>> = {
   space,
   fontSize,
+  typeScale,
   fontWeight,
   lineHeight,
   radius,

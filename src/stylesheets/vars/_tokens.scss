@@ -151,18 +151,26 @@
   --slate-50: #f9fafb;
 
   // ── Type scale ──────────────────────────────────────────────────────────────────
-  // --text-large is 1.125rem (18px), not 20px; a rule that genuinely wants 20px reads
-  // --text-extra-large. The two top steps exist for the display and title-large roles below;
-  // nothing above 1.875rem existed before them, so every hero title invented its own size.
-  --text-extra-small: 0.75rem;
-  --text-small: 0.875rem;
-  --text-base: 1rem;
-  --text-large: 1.125rem;
-  --text-extra-large: 1.25rem;
-  --text-2x-large: 1.5rem;
-  --text-3x-large: 1.875rem;
-  --text-4x-large: 2.25rem;
-  --text-5x-large: 3rem;
+  // The platform sets type in exactly four sizes (the owner's rule, 2026-12 item 465, D2):
+  // small 14px for captions and small body, body 16px for body and card titles, title 20px for
+  // section titles, display 32px for page titles and every larger role. The type roles below
+  // read these four; nothing else should.
+  --type-scale-small: 0.875rem;
+  --type-scale-body: 1rem;
+  --type-scale-title: 1.25rem;
+  --type-scale-display: 2rem;
+  // Alias for 2026-12 item 465; Phase 4 deletes the steps. The nine old steps point at the
+  // nearest of the four sizes so every rule that still reads one obeys the scale today, while
+  // Phases 3 and 4 move each use to the type role for its job.
+  --text-extra-small: var(--type-scale-small);
+  --text-small: var(--type-scale-small);
+  --text-base: var(--type-scale-body);
+  --text-large: var(--type-scale-body);
+  --text-extra-large: var(--type-scale-title);
+  --text-2x-large: var(--type-scale-title);
+  --text-3x-large: var(--type-scale-display);
+  --text-4x-large: var(--type-scale-display);
+  --text-5x-large: var(--type-scale-display);
   --line-height-tight: 1.2;
   --line-height-base: 1.5;
   // The overline/eyebrow tracking (12px, 600, uppercase). One token so a field label and a
@@ -198,40 +206,39 @@
   // it a heading travel together; picking a raw size per component is how one page ended up with
   // five near identical title sizes. Size and weight point at the scales above so a scale change
   // moves every role with it, and a line height equal to an existing line height token points at
-  // that token rather than repeating the number. The values are the plan's proposal (2026-11
-  // item 51, Assumption 4) and are reviewed in its debug pass.
-  --type-display-size: var(--text-5x-large);
+  // that token rather than repeating the number. Sizes follow the owner's four size scale and
+  // line heights the owner's two (2026-12 item 465): 1.5 for reading roles, 1.2 for every heading.
+  --type-display-size: var(--type-scale-display);
   --type-display-weight: var(--font-bold);
-  --type-display-line-height: 1.1;
-  // The hero role sits ABOVE display (2026-12 item 461): the headline over a tenant site's photo
-  // hero. Fluid because the largest landing headline already scales with the viewport; the clamp
-  // keeps --text-4x-large as the phone floor and caps at 4rem, the Spotlight hero's own ceiling.
-  // The rem term in the middle keeps the size growing under browser zoom, which a bare vw does not.
-  --type-hero-size: clamp(var(--text-4x-large), 1.5rem + 3.5vw, 4rem);
+  --type-display-line-height: var(--line-height-tight);
+  // The hero role (2026-12 item 461): the headline over a tenant site's photo hero. Fixed at the
+  // display size, never fluid (the owner's call, 2026-12 item 465, D5), so it shares display's
+  // size and keeps its own name for the surfaces that set a hero apart by weight or family.
+  --type-hero-size: var(--type-scale-display);
   --type-hero-weight: var(--font-bold);
-  // A step tighter than display's 1.1, because two lines of 4rem type read as two blocks at 1.1.
-  --type-hero-line-height: 1.05;
-  --type-title-large-size: var(--text-4x-large);
+  --type-hero-line-height: var(--line-height-tight);
+  --type-title-large-size: var(--type-scale-display);
   --type-title-large-weight: var(--font-bold);
-  --type-title-large-line-height: 1.15;
-  --type-page-title-size: var(--text-3x-large);
+  --type-title-large-line-height: var(--line-height-tight);
+  --type-page-title-size: var(--type-scale-display);
   --type-page-title-weight: var(--font-bold);
   --type-page-title-line-height: var(--line-height-tight);
-  --type-section-title-size: var(--text-extra-large);
+  --type-section-title-size: var(--type-scale-title);
   --type-section-title-weight: var(--font-semibold);
-  --type-section-title-line-height: 1.3;
-  --type-card-title-size: var(--text-large);
+  --type-section-title-line-height: var(--line-height-tight);
+  // A card title shares the body size and stands apart by its semibold weight (D2).
+  --type-card-title-size: var(--type-scale-body);
   --type-card-title-weight: var(--font-semibold);
-  --type-card-title-line-height: 1.35;
-  --type-body-size: var(--text-base);
+  --type-card-title-line-height: var(--line-height-tight);
+  --type-body-size: var(--type-scale-body);
   --type-body-weight: var(--font-normal);
-  --type-body-line-height: 1.6;
-  --type-body-small-size: var(--text-small);
+  --type-body-line-height: var(--line-height-base);
+  --type-body-small-size: var(--type-scale-small);
   --type-body-small-weight: var(--font-normal);
   --type-body-small-line-height: var(--line-height-base);
-  --type-caption-size: var(--text-extra-small);
+  --type-caption-size: var(--type-scale-small);
   --type-caption-weight: var(--font-medium);
-  --type-caption-line-height: 1.4;
+  --type-caption-line-height: var(--line-height-base);
 
   // ── Spacing scale ───────────────────────────────────────────────────────────────
   // --space-large is 1.5rem (24px) and 2rem is --space-extra-large; redeclared rather than
