@@ -368,7 +368,7 @@ describe("compiled stylesheet: the Filled select", () => {
   // block's --text-muted, the hand kept mirror _tokens.scss documents.
   it.each([
     ["light", /(^|[};])\s*:root\s*\{[^}]*--select-chevron:[^};]*%236b7280/],
-    ["dark", /\.dark-mode,\s*\[data-theme="?dark"?\]\s*\{[^}]*--select-chevron:[^};]*%237c8ba1/],
+    ["dark", /\.dark-mode,\s*\[data-theme="?dark"?\]\s*\{[^}]*--select-chevron:[^};]*%2392918e/],
     ["Arcane", /\.arcane-mode\s*\{[^}]*--select-chevron:[^};]*%238480a8/],
   ])("declares --select-chevron in the %s theme block", (_theme, pattern) => {
     expect(compiledCss).toMatch(pattern);
