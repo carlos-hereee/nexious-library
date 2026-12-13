@@ -69,15 +69,16 @@
   --tap-target-min: 44px;
 }
 
-// The base brand indigo fails contrast against a dark navy surface, so the ring swaps to
-// the lighter brand accent on dark. Mirrors what nexious-client's theme.css already does,
+// On dark the ring takes the lightest brand step, so it stays a clear 3:1 boundary on every
+// charcoal surface whichever brand a theme sets. Mirrors what nexious-client's theme.css does,
 // which is why the ring is a token rather than an inlined `2px solid var(--main-brand-color)`
 // repeated per component: those inlined copies could never have flipped.
 .dark-mode,
 [data-theme="dark"] {
   --focus-ring-color: var(--main-brand-color-accent);
-  // A lift on navy needs more alpha than a wash on white to read as the same step.
-  --focus-ring-wash: rgba(129, 140, 248, 0.35);
+  // The dark violet brand (#a78bfa) as the halo. A lift on charcoal needs more alpha than a wash
+  // on white to read as the same step.
+  --focus-ring-wash: rgba(167, 139, 250, 0.35);
 }
 
 // Arcane's ring is the light violet, and it lives here rather than in the .arcane-mode block of

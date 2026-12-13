@@ -214,6 +214,21 @@ const assertContrast = (
   expect(measured.ratio).toBeGreaterThanOrEqual(minimum);
 };
 
+/**
+ * A brand wash composited onto the surface it tints. The washes are `color-mix(in srgb, <color> N%,
+ * transparent)`, which is that color at N percent alpha, so text set on a wash is measured against
+ * the wash laid over its surface, the same as an rgba tint. Any other color-mix shape still fails.
+ */
+const washOver = (theme: ThemeName, wash: string, surface: string): Rgba => {
+  const value = resolveToken(themes[theme], wash);
+  const mix = /^color-mix\(in srgb,\s*var\((--[\w-]+)\)\s+([\d.]+)%,\s*transparent\)$/.exec(value);
+  if (!mix) {
+    throw new Error(`${wash} (${value}) is not a brand wash of the form color-mix(in srgb, var(--x) N%, transparent).`);
+  }
+  const tint = { ...parseColor(resolveToken(themes[theme], mix[1])), a: Number(mix[2]) / 100 };
+  return compositeOver(tint, parseColor(resolveToken(themes[theme], surface)));
+};
+
 const allThemes: ThemeName[] = ["light", "dark", "arcane"];
 // Every text pair is asserted on BOTH surfaces. They are close but not identical (light
 // --bg is #f9fafb, not white), and a token tuned against one can quietly miss on the other.
@@ -270,15 +285,15 @@ describe("token parsing", () => {
   it("reads all three theme blocks out of the token layer", () => {
     expect(Object.keys(themes.light).length).toBeGreaterThan(30);
     expect(themes.light["--surface"]).toBe("#ffffff");
-    expect(themes.dark["--surface"]).toBe("#111c2e");
+    expect(themes.dark["--surface"]).toBe("#1a1a1d");
     expect(resolveToken(themes.arcane, "--surface")).toBe("#171331");
   });
 
   it("layers Arcane on dark, so a token Arcane leaves alone keeps its dark value", () => {
-    // --accent is deliberately left unset in .arcane-mode; if the layering broke, Arcane would
-    // silently fall back to the LIGHT teal and every Arcane assertion below would change meaning.
-    expect(themes.arcane["--accent"]).toBe(themes.dark["--accent"]);
-    expect(themes.arcane["--accent"]).not.toBe(themes.light["--accent"]);
+    // --skeleton-bg is deliberately left unset in .arcane-mode; if the layering broke, Arcane would
+    // silently fall back to the LIGHT value and every Arcane assertion below would change meaning.
+    expect(themes.arcane["--skeleton-bg"]).toBe(themes.dark["--skeleton-bg"]);
+    expect(themes.arcane["--skeleton-bg"]).not.toBe(themes.light["--skeleton-bg"]);
   });
 
   it("lets dark inherit every token it does not reassign", () => {
@@ -369,6 +384,42 @@ describe.each(allThemes)("WCAG contrast: %s theme", (theme) => {
     // page and on cards alike. The asterisk is aria-hidden, but sighted readers still need to see it.
     assertContrast(theme, "--danger-text", surface, BODY_TEXT_AA, "1.4.3");
   });
+});
+
+// ── The charcoal ladder (2026-12 item 469) ──────────────────────────────────────────────────────
+// The dark redesign moved every surface, edge and text step, so each pair a page is built from is
+// measured on every step of the ladder, not only on --bg and --surface: the three text tokens on the
+// nested --surface-2, and the two control boundaries on the card and on the field they outline.
+describe.each(allThemes)("surface ladder: %s theme", (theme) => {
+  it.each(["--text", "--text-secondary", "--text-muted"])("%s on --surface-2 clears 1.4.3 AA", (text) => {
+    assertContrast(theme, text, "--surface-2", BODY_TEXT_AA, "1.4.3");
+  });
+
+  it.each([
+    ["--border", "--surface"],
+    ["--border", "--input-bg"],
+    ["--input-border", "--surface"],
+    ["--input-border", "--input-bg"],
+  ])("%s on %s clears 1.4.11 non-text contrast", (edge, background) => {
+    assertContrast(theme, edge, background, NON_TEXT_AA, "1.4.11");
+  });
+
+  it.each(surfaces)("the public rate badge: --accent-strong on --accent-wash over %s clears 1.4.3 AA", (surface) => {
+    // .page-rate-badge (client page-kinds.css) sets its text in --accent-strong on --accent-wash.
+    // Light takes the brand hover shade for that text because the brand accent is 2.98:1 on white.
+    const text = resolveToken(themes[theme], "--accent-strong");
+    const ratio = contrastRatio(parseColor(text), washOver(theme, "--accent-wash", surface));
+    const measured = `--accent-strong (${text}) on --accent-wash over ${surface} measures ${ratio.toFixed(2)}:1`;
+    if (ratio < BODY_TEXT_AA) throw new Error(`WCAG 1.4.3: [${theme}] ${measured}.`);
+    expect(ratio).toBeGreaterThanOrEqual(BODY_TEXT_AA);
+  });
+});
+
+// A nested card hovers to --surface-2-hover and can hold a muted timestamp. Dark only: the light
+// (4.27:1) and Arcane (4.25:1) values miss this pair and are out of this plan's scope (Arcane's
+// palette is locked), so they are logged for the debug pass rather than asserted here.
+it("dark: --text-muted on --surface-2-hover clears 1.4.3 AA", () => {
+  assertContrast("dark", "--text-muted", "--surface-2-hover", BODY_TEXT_AA, "1.4.3");
 });
 
 // The hierarchy, not just the floor. Two quiet-text tokens that measure the same are one token

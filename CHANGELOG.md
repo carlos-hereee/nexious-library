@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Charcoal dark theme with one violet accent (2026-12 item 469, Phase 1)
+
+A visual change to every dark surface and a breaking change for `nexious-library/tokens`.
+
+#### Changed
+
+- **Dark is a neutral charcoal ladder.** Page `#121214`, card `#1a1a1d`, nested surface `#232327`,
+  warm gray text (`#ececea`, `#b4b3b0`, `#92918e`), charcoal borders, and retuned status sets, with
+  no navy and no pure black or white left in the dark tokens.
+- **The brand flips to Dero violet on dark.** `--main-brand-color` is `#a78bfa` with dark ink
+  labels (`--on-brand-color` `#121214`), the hover and accent shades are `#c4b5fd`, and the focus
+  halo is violet.
+- **The teal accent is retired in light and dark.** `--accent`, `--accent-hover`, `--accent-strong`
+  and `--accent-wash` now alias the brand set, so anything that drew teal draws the brand.
+- **`--color-primary` and `--color-on-primary` follow the dark brand** instead of keeping indigo
+  and white.
+
+#### Removed
+
+- **`accentWash` leaves the `nexious-library/tokens` color maps.** `--accent-wash` is now a
+  `color-mix()` wash, which React Native cannot express.
+
 ### Four type sizes, 1.5 and 1.2 line heights (2026-12 item 465, Phase 1)
 
 A breaking change for `nexious-library/tokens` and a visual change to every surface: text now

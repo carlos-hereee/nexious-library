@@ -115,6 +115,36 @@ const isColorLiteral = (value: string): boolean =>
 
 const kebabToCamel = (name: string): string => name.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
 
+/** The custom properties the dark block itself declares, before any layering with :root. */
+const darkBlockDeclarations = (): TokenMap => {
+  const declared: TokenMap = {};
+  const blockPattern = /([^{}]+)\{([^{}]*)\}/g;
+  const declarationPattern = /(--[\w-]+)\s*:\s*([^;]+);/g;
+  TOKEN_FILES.forEach((file) => {
+    const source = stripComments(readFileSync(resolve(VARS_DIRECTORY, file), "utf8"));
+    for (let block = blockPattern.exec(source); block !== null; block = blockPattern.exec(source)) {
+      if (DARK_SELECTOR.test(block[1].trim())) {
+        declarationPattern.lastIndex = 0;
+        for (let decl = declarationPattern.exec(block[2]); decl !== null; decl = declarationPattern.exec(block[2])) {
+          declared[decl[1]] = decl[2].trim();
+        }
+      }
+    }
+  });
+  return declared;
+};
+
+// The aliases that point at the brand, which flips on dark (2026-12 item 469), so the dark block
+// has to declare each of them again (see darkBlockDeclarations).
+const DARK_REDECLARED_ALIASES = [
+  "--accent",
+  "--accent-hover",
+  "--accent-strong",
+  "--accent-wash",
+  "--color-primary",
+  "--color-on-primary",
+];
+
 const themes = readThemeMaps();
 const resolved = (theme: ThemeName, name: string): string => resolveValue(themes[theme], themes[theme][name]);
 
@@ -129,6 +159,7 @@ const LAYOUT_TOKENS = ["--content-max", "--measure", "--max-card-width", "--rail
 /** Tokens native code has no use for, each with the reason it is left out of the TS module. */
 const NOT_MIRRORED: Record<string, string> = {
   "--brand-wash": "a color-mix() wash; React Native has no color-mix",
+  "--accent-wash": "an alias of --brand-wash, a color-mix() wash; React Native has no color-mix",
   "--tracking-overline": "an em letter spacing, relative to a CSS font size",
   "--elevation-1": "an alias of --shadow-small",
   "--elevation-2": "an alias of --shadow-medium",
@@ -212,7 +243,7 @@ describe("token parsing", () => {
   it("reads all three theme blocks out of both token files", () => {
     expect(lightNames.length).toBeGreaterThan(100);
     expect(resolved("light", "--surface")).toBe("#ffffff");
-    expect(resolved("dark", "--surface")).toBe("#111c2e");
+    expect(resolved("dark", "--surface")).toBe("#1a1a1d");
     expect(resolved("arcane", "--surface")).toBe("#171331");
   });
 
@@ -220,6 +251,13 @@ describe("token parsing", () => {
     expect(resolved("arcane", "--accent")).toBe(resolved("dark", "--accent"));
     // The ring's Arcane override sits in _control.scss, after that file's own dark block.
     expect(resolved("arcane", "--focus-ring-color")).toBe(resolved("light", "--arcane-accent-strong"));
+  });
+
+  it("declares every alias whose target flips in the dark block itself, not only on :root", () => {
+    // A custom property resolves its var() where it is DECLARED, so an alias written only on :root
+    // keeps the light brand on a dark page. The cascade maps above resolve var() late, so they would
+    // report the dark value either way; only reading the dark block's own declarations catches it.
+    expect(Object.keys(darkBlockDeclarations())).toEqual(expect.arrayContaining(DARK_REDECLARED_ALIASES));
   });
 
   it("declares no token in a theme block that :root does not define", () => {

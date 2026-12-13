@@ -39,14 +39,17 @@
   // arc on the track and on the card surface in all three themes.
   --progress-ring-arc: var(--main-brand-color);
 
-  // ── Accent (teal): AI and live states only ───────────────────────────────────────
-  // Teal carries one meaning, Dero and AI affordances plus live or real time states, so its
-  // presence always reads as "intelligent or live". It is not a generic accent: brand emphasis
-  // is --main-brand-color-accent. The lighter --accent-strong is accent TEXT on a dark surface.
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-strong: #2dd4bf;
-  --accent-wash: rgba(13, 148, 136, 0.08);
+  // ── Accent: an alias of the brand ────────────────────────────────────────────────
+  // The platform has one accent (2026-12 item 469, D2): the old teal second accent is retired, so
+  // these names stay for their consumers and point at the brand set. They are aliases, never
+  // values, and the dark block declares them again, because a custom property resolves its var()
+  // where it is declared and a :root only alias would keep the light brand on a dark page.
+  // --accent-strong is TEXT on --accent-wash (the public rate badge), so in light it takes the
+  // darker hover shade: the brand accent #818cf8 measures 2.98:1 on white.
+  --accent: var(--main-brand-color);
+  --accent-hover: var(--main-brand-hover-color);
+  --accent-strong: var(--main-brand-hover-color);
+  --accent-wash: var(--brand-wash);
 
   // ── Arcane palette ──────────────────────────────────────────────────────────────
   // The raw night valley and violet palette the .arcane-mode block below points at. Declared on
@@ -400,68 +403,80 @@
 // CSS custom properties cascade, so reassigning them here re-themes every token-driven
 // descendant of a dark-mode subtree. Light mode keeps the :root defaults above.
 //
-// Note what is NOT reassigned here: --main-brand-hover-color and --main-brand-color-accent,
-// and the shadows. The brand pair does not flip on dark, and dark surfaces lean on a lighter
-// fill plus a hairline rather than on shadow depth.
+// The palette is the owner's charcoal ladder (2026-12 item 469, locked 2026-12-12): neutral warm
+// grays with no blue in them and no pure black or white, and one violet accent that matches Dero.
+// The brand FLIPS on dark: the indigo base measures 2.76:1 on the charcoal card, so dark takes the
+// light violet, and its label flips to dark ink the way Arcane's does (6.88:1 at rest, 10.14:1 on
+// the hover fill). The shadows are not reassigned: dark surfaces lean on a lighter fill plus a
+// hairline rather than on shadow depth.
 .dark-mode,
 [data-theme="dark"] {
-  --bg: #0b1120; // page background
-  --surface: #111c2e; // card / panel surface
-  --card-bg: #111c2e;
-  --border: #5b6982; // control boundary on dark, 3.08:1 on --surface (1.4.11)
-  --surface-edge: rgba(255, 255, 255, 0.07);
-  --surface-2: #18233a;
-  --surface-2-hover: #1d2a44;
-  --section-tint: #0e1830;
-  --input-bg: #111c2e;
-  --input-border: #64748b;
-  --text: #f8fafc; // body text
-  --text-secondary: #94a3b8; // quieter prose, still AA on --surface
-  // #7c8ba1 clears AA on --surface and --bg (4.93:1 and 5.44:1) while staying a visible step
-  // below --text-secondary at 6.66:1, so the hierarchy the two tokens exist to express survives.
-  // The old #64748b measured 3.59:1 and failed 1.4.3.
-  --text-muted: #7c8ba1;
-  // Mirrors the dark --text-muted (#7c8ba1) above; change both together (see the :root chevron).
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%237c8ba1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --main-brand-color: #a78bfa;
+  --main-brand-hover-color: #c4b5fd;
+  --main-brand-color-accent: #c4b5fd;
+  --on-brand-color: #121214;
+  --bg: #121214; // page background
+  --surface: #1a1a1d; // card / panel surface
+  --card-bg: #1a1a1d;
+  --border: #6c6c74; // control boundary on dark, 3.34:1 on --surface and 3.01:1 on --surface-2 (1.4.11)
+  --surface-edge: rgba(236, 236, 234, 0.07);
+  --surface-2: #232327;
+  --surface-2-hover: #2a2a2f;
+  --section-tint: #161618;
+  --input-bg: #121214;
+  --input-border: #7a7a82; // 4.40:1 on --input-bg, one step heavier than --border
+  --text: #ececea; // body text
+  --text-secondary: #b4b3b0; // quieter prose, 7.47:1 on --surface-2
+  // One step lighter than the locked #8e8d8a, which measured 4.30:1 on --surface-2-hover, where a
+  // nested card holding a timestamp hovers. #92918e clears it at 4.53:1 and stays a visible step
+  // below --text-secondary (5.51:1 against 8.28:1 on --surface), the hierarchy the two exist for.
+  --text-muted: #92918e;
+  // Mirrors the dark --text-muted (#92918e) above; change both together (see the :root chevron).
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%2392918e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   // A lift on dark needs MORE alpha than a darken on light does to read as the same step,
-  // hence the asymmetry with :root for the hover tint and the table surfaces. The scrim
-  // goes to plain black because a slate-tinted scrim over a navy page reads as haze.
-  --hover-bg: rgba(255, 255, 255, 0.06);
-  --scrim: rgba(0, 0, 0, 0.6);
-  --table-header-bg: rgba(255, 255, 255, 0.09);
-  --table-stripe-bg: rgba(255, 255, 255, 0.06);
-  --table-row-hover-bg: rgba(255, 255, 255, 0.12);
-  // The light skeleton pair is a solid slate with a white sweep, which on a navy page would
+  // hence the asymmetry with :root for the hover tint and the table surfaces. Every tint is the
+  // warm --text value rather than white, and the scrim is the page charcoal, so no pure color
+  // enters the palette.
+  --hover-bg: rgba(236, 236, 234, 0.06);
+  --scrim: rgba(18, 18, 20, 0.72);
+  --table-header-bg: rgba(236, 236, 234, 0.09);
+  --table-stripe-bg: rgba(236, 236, 234, 0.06);
+  --table-row-hover-bg: rgba(236, 236, 234, 0.12);
+  // The light skeleton pair is a solid slate with a white sweep, which on a charcoal page would
   // be a bright rectangle where content is ABSENT: the loudest thing on screen would be the
-  // part with nothing in it. Both sides drop to low-alpha white so the placeholder reads as
+  // part with nothing in it. Both sides drop to a low alpha tint so the placeholder reads as
   // a dimmer patch of the surface it will become.
-  --skeleton-bg: rgba(255, 255, 255, 0.08);
-  --skeleton-shimmer: rgba(255, 255, 255, 0.16);
+  --skeleton-bg: rgba(236, 236, 234, 0.08);
+  --skeleton-shimmer: rgba(236, 236, 234, 0.16);
   // The wash follows the lighter brand accent on dark, and needs more alpha for the same
   // reason the hover tint does.
   --brand-wash: color-mix(in srgb, var(--main-brand-color-accent) 16%, transparent);
-  // The ring arc takes the lighter accent on navy (5.25:1 on --surface-2); see :root.
+  // The ring arc takes the lighter accent on charcoal (8.48:1 on --surface-2); see :root.
   --progress-ring-arc: var(--main-brand-color-accent);
-  // Teal brightens on navy so it still reads as the AI and live signal.
-  --accent: #2dd4bf;
-  --accent-hover: #5eead4;
-  --accent-strong: #99f6e4;
-  --accent-wash: rgba(45, 212, 191, 0.16);
+  // The accent aliases again (see :root), so they resolve against the dark brand above. Dark
+  // --accent-strong is the lightest brand step, since its text sits on a dark wash.
+  --accent: var(--main-brand-color);
+  --accent-hover: var(--main-brand-hover-color);
+  --accent-strong: var(--main-brand-color-accent);
+  --accent-wash: var(--brand-wash);
   // Status surfaces flip so a badge or banner built from tokens can never ship light-only.
-  --success-bg: #052e1a;
-  --success-border: #14532d;
-  --success-text: #4ade80;
-  --warn-bg: #78350f;
-  --warn-border: #f59e0b;
-  --warn-text: #fde68a;
-  --danger-bg: #450a0a;
-  --danger-border: #991b1b;
-  --danger-text: #fca5a5;
-  --info-bg: #1e3a5f;
-  --info-border: #1d4ed8;
+  --success-bg: #1f3329;
+  --success-border: #2f5a45;
+  --success-text: #6fcf97;
+  --warn-bg: #3a3220;
+  --warn-border: #8a6d2b;
+  --warn-text: #e9c46a;
+  --danger-bg: #3b2424;
+  --danger-border: #7a3434;
+  --danger-text: #f28b82;
+  --info-bg: #1f2a3d;
+  --info-border: #3d5a8a;
   --info-text: #93c5fd;
-  // Re-resolved against the dark tokens above (see the alias note in :root). --color-primary
-  // and --color-on-primary stay, since the brand fill does not flip on dark.
+  // Re-resolved against the dark tokens above (see the alias note in :root). The brand flips on
+  // dark, so --color-primary and --color-on-primary are redeclared too, or they would keep the
+  // light indigo and white on a charcoal page.
+  --color-primary: var(--main-brand-color);
+  --color-on-primary: var(--on-brand-color);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
   --color-success: var(--success-text);
@@ -474,8 +489,8 @@
 // this block, which redeclares only what differs. It has to come after the dark block (same
 // specificity, later source) to win on the element carrying both classes; its focus tokens sit
 // at the end of _control.scss for the same reason, because that file loads after this one.
-// Left unset on purpose, so they inherit dark: the teal --accent set (the AI and live story),
-// the status accents and the shadows.
+// Left unset on purpose, so they inherit dark: the --accent aliases (dark declares them, so on this
+// element they resolve against Arcane's own brand below), the status accents and the shadows.
 .arcane-mode {
   --bg: var(--arcane-background);
   --surface: var(--arcane-surface);
