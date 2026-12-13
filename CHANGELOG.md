@@ -31,6 +31,16 @@ A visual change to every dark surface and a breaking change for `nexious-library
 - **`accentWash` leaves the `nexious-library/tokens` color maps.** `--accent-wash` is now a
   `color-mix()` wash, which React Native cannot express.
 
+### Labels on the violet fill (2026-12 item 469, Phase 2)
+
+#### Fixed
+
+- **Every label on a brand fill reads `--on-brand-color`.** The primary button, the selected and
+  active buttons, the calendar view switcher's pressed option, today's date disc and the now line
+  label, the `.active` state, the selected search dropdown row and the current form step number drew
+  a fixed light label that measured about 2.3:1 on the dark violet fill. They now take dark ink on
+  dark and Arcane and stay white on indigo in light.
+
 ### Four type sizes, 1.5 and 1.2 line heights (2026-12 item 465, Phase 1)
 
 A breaking change for `nexious-library/tokens` and a visual change to every surface: text now

@@ -50,7 +50,7 @@
   &[aria-pressed="true"] {
     background-color: var(--main-brand-color);
     border-color: var(--main-brand-color);
-    color: var(--primary-text-dark-mode-color);
+    color: var(--on-brand-color);
   }
 }
 
@@ -402,7 +402,7 @@
 // plus the visually hidden "Today" text and aria-current the component adds: never color alone.
 .calendar-day-header--today .calendar-day-header-number {
   background-color: var(--main-brand-color);
-  color: var(--primary-text-dark-mode-color);
+  color: var(--on-brand-color);
 }
 
 // ── All day row ──
@@ -700,7 +700,7 @@
   padding-inline: var(--space-extra-small);
   border-radius: var(--radius-small);
   background-color: var(--main-brand-color);
-  color: var(--primary-text-dark-mode-color);
+  color: var(--on-brand-color);
   font-size: var(--type-caption-size);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-tight);

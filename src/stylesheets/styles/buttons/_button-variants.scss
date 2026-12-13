@@ -57,7 +57,7 @@ a,
 
 .btn-primary {
   background-color: var(--main-brand-color);
-  color: var(--primary-text-dark-mode-color);
+  color: var(--on-brand-color);
   &:hover:not(:disabled) {
     background-color: var(--main-brand-hover-color);
   }

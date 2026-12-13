@@ -478,6 +478,48 @@ describe("promoted components: ActiveSelectionBar change button", () => {
   });
 });
 
+// ── Labels on a brand fill (2026-12 item 469, Phase 2) ─────────────────────────────────────────
+// Dark flips the brand to a light violet, so a label pinned to a light token (the old
+// --primary-text-dark-mode-color) measured about 2.3:1 there. Every rule that labels a brand fill
+// reads --on-brand-color, which flips with the brand. Each rule is pinned in its stylesheet, so a
+// label moved back to a fixed light token fails here, and the pair it paints is measured on the
+// fill and on the hover fill in every theme. A selector is matched as the text before its opening
+// brace, which reaches the nested `&[aria-pressed="true"]` block of the calendar view switcher too.
+const STYLES = resolve(__dirname, "../../stylesheets/styles");
+const BRAND_FILL_LABEL_RULES: ReadonlyArray<[file: string, selector: string]> = [
+  ["buttons/_button-variants.scss", ".btn-primary"],
+  ["buttons/_secondary-button.scss", ".btn-active"],
+  ["components/_calendar.scss", '&[aria-pressed="true"]'],
+  ["components/_calendar.scss", ".calendar-day-header--today .calendar-day-header-number"],
+  ["components/_calendar.scss", ".calendar-now-line-label"],
+  ["custom/_custom.scss", ".active"],
+  ["custom/_searchbar.scss", ".dropdown-item.selected"],
+  ["form/_form-navigation.scss", ".form-step.is-current .form-step-index"],
+];
+
+/** The declarations directly inside the first block opened by `selector`, nested blocks excluded. */
+const ownDeclarations = (file: string, selector: string): string => {
+  const source = stripComments(readFileSync(resolve(STYLES, file), "utf8"));
+  const open = new RegExp(`(^|[\\s,}])${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{`).exec(source);
+  if (!open) throw new Error(`${selector} has no block in ${file}.`);
+  const body = source.slice(open.index + open[0].length);
+  return body.slice(0, body.search(/[{}]/));
+};
+
+describe("labels on a brand fill read --on-brand-color", () => {
+  it.each(BRAND_FILL_LABEL_RULES)("%s %s fills with the brand and labels with --on-brand-color", (file, selector) => {
+    const declarations = ownDeclarations(file, selector);
+    expect(declarations).toMatch(/background(-color)?\s*:\s*var\(--main-brand-color\)/);
+    expect(declarations).toMatch(/(^|[;\s])color\s*:\s*var\(--on-brand-color\)/);
+  });
+
+  describe.each(allThemes)("on the %s theme", (theme) => {
+    it.each(["--main-brand-color", "--main-brand-hover-color"])("--on-brand-color on %s clears 1.4.3 AA", (fill) => {
+      assertContrast(theme, "--on-brand-color", fill, BODY_TEXT_AA, "1.4.3");
+    });
+  });
+});
+
 // ── The borderless button system (the owner's no border rule) ─────────────────────────────────
 // With no edge, the secondary and ghost buttons are told apart from the page by a --surface-2
 // fill, so their --text label is measured on that fill and its hover in every theme. The other

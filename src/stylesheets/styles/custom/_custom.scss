@@ -86,7 +86,7 @@
 // consumer could not recover from, and it read as "disabled" more than "selected" anyway.
 .active {
   background-color: var(--main-brand-color);
-  color: var(--primary-text-dark-mode-color);
+  color: var(--on-brand-color);
 }
 .danger-zone {
   display: none;

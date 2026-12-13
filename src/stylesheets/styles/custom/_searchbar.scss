@@ -67,11 +67,11 @@
 }
 
 // Selected keeps the old solid fill rather than dropping to a wash: this row is a committed
-// choice, not a hover. --primary-text-dark-mode-color is the token for text sitting ON a
-// brand fill, so the pair cannot drift apart the way #0d6efd and #fff did.
+// choice, not a hover. --on-brand-color is the token for text sitting ON a brand fill and flips
+// with it, so the pair cannot drift apart the way #0d6efd and #fff did.
 .dropdown-item.selected {
   background-color: var(--main-brand-color);
-  color: var(--primary-text-dark-mode-color);
+  color: var(--on-brand-color);
 }
 
 .dropdown-tags {
