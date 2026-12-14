@@ -278,6 +278,9 @@
   --transition-fast: 150ms ease; // hover, focus, color changes
   --transition-base: 200ms ease; // enter and exit, expand and collapse
   --transition-slow: 300ms ease; // overlays and dialogs
+  // One cycle of the logo's blink, the mascot's visor dipping (2026-12 item 470). A looping brand
+  // motion runs a bounded number of these and rests (WCAG 2.2.2), so this is a period, not a loop.
+  --motion-blink-cycle: 3000ms;
 
   // ── Status accents ──────────────────────────────────────────────────────────────
   // --danger-accent-color and --success-accent-color keep the library's values (owner decision,
