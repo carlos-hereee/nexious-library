@@ -281,6 +281,13 @@
   // One cycle of the logo's blink, the mascot's visor dipping (2026-12 item 470). A looping brand
   // motion runs a bounded number of these and rests (WCAG 2.2.2), so this is a period, not a loop.
   --motion-blink-cycle: 3000ms;
+  // The mascot's other brand motions (2026-12 item 470, Phase 3), each a period the client's brand.css
+  // repeats a bounded number of times: the mecha's sway from the feet, the chibi's hover bob, the
+  // loader's visor and orb flare, and the hop, which plays once.
+  --motion-sway-cycle: 2500ms;
+  --motion-hover-cycle: 2500ms;
+  --motion-flare-cycle: 1800ms;
+  --motion-hop-cycle: 900ms;
 
   // ── Status accents ──────────────────────────────────────────────────────────────
   // --danger-accent-color and --success-accent-color keep the library's values (owner decision,
