@@ -167,6 +167,7 @@ const NOT_MIRRORED: Record<string, string> = {
   "--transition-fast": "a CSS transition shorthand",
   "--transition-base": "a CSS transition shorthand",
   "--transition-slow": "a CSS transition shorthand",
+  "--motion-blink-cycle": "a CSS animation period for the web logo's blink; native code draws no logo motion",
   "--skeleton-duration": "a CSS animation duration for the web skeleton",
   "--row-height": "web list row geometry",
   "--row-height-dense": "web list row geometry",
