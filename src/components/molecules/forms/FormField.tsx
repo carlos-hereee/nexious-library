@@ -3,6 +3,7 @@ import type { FormFieldProps } from "nxs-form";
 import { Loading } from "@nxs-molecules";
 import { EntryFieldContext, buildEntryFieldScope } from "@nxs-utils/form/entryFieldContext";
 import { devWarn } from "@nxs-utils/app/devWarn";
+import { withCurrentCopy } from "@nxs-utils/form/formatForm";
 import Field from "./Field";
 import EntryNavigator from "./EntryNavigator";
 
@@ -64,7 +65,9 @@ const FormField = (props: FormFieldProps) => {
           <Field
             key={p.fieldId}
             {...props}
-            {...p}
+            // Relabeled here and not in `entries`: EntryNavigator mints a blob url per upload
+            // whenever entries is a new object, so it must keep the state's own reference.
+            {...withCurrentCopy(p, entry)}
             addon={undefined}
             // Cleared like addon. Required validation never reads a card's live value: it checks the
             // copy seeded into Form's top level values, which typing into a card does not update, so
@@ -97,7 +100,7 @@ const FormField = (props: FormFieldProps) => {
           <div className="buttons-container">
             {canRemove && onRemovalClick && (
               <ButtonCancel
-                label={onMultiply.removalLabel}
+                label={entry.removalLabel || onMultiply.removalLabel}
                 confirmSubmit={confirmRemoval}
                 toggleLabel={fieldWords?.skipRemovalQuestion || "Don't show again"}
                 onSubmit={() => onRemovalClick(groupName, activeIdx)}
@@ -106,7 +109,7 @@ const FormField = (props: FormFieldProps) => {
             )}
             {canMultiply && (
               <Button
-                label={onMultiply.additionLabel}
+                label={entry.additionLabel || onMultiply.additionLabel}
                 isDisable={targetList.length === entry.max}
                 title={
                   targetList.length === entry.max

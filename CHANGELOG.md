@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Form follows a language switch (2026-12 item 84)
+
+#### Fixed
+
+- **An open `Form` draws new `labels` and `placeholders` in place.** It used to copy both into its
+  own state on mount and ignore them after, so a page that switched language kept its first
+  language's field names. They are now read on every render, for top level fields, for the cards of
+  a repeating group and for that group's add and remove buttons. Typed values, validation errors and
+  focus stay put, and a name the new copy leaves out keeps the text it had. No prop changed.
+
 ### Charcoal dark theme with one violet accent (2026-12 item 469, Phase 1)
 
 A visual change to every dark surface and a breaking change for `nexious-library/tokens`.

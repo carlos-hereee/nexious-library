@@ -5,7 +5,7 @@ import { useFormValidation } from "@nxs-utils/hooks/useFormValidation";
 import type { FieldValueProps, FormEntriesHandle, FormInitialValue, FormProps, UseValuesApi } from "nxs-form";
 import FormField from "@nxs-molecules/forms/FormField";
 import ButtonCancel from "@nxs-atoms/buttons/ButtonCancel";
-import { formatFieldEntry, formatInitialFormValues } from "@nxs-utils/form/formatForm";
+import { formatFieldEntry, formatInitialFormValues, withCurrentCopy } from "@nxs-utils/form/formatForm";
 import {
   formatFilesData,
   formatFilesEntryData,
@@ -194,7 +194,6 @@ const Form: React.FC<FormProps> = (props: FormProps) => {
     reportedSummaryRef.current = serialized;
     onEntriesChange(summary);
   }, [values, entryValues]);
-
 
   useEffect(() => {
     if (initialValues) {
@@ -407,46 +406,53 @@ const Form: React.FC<FormProps> = (props: FormProps) => {
         {showScroll.down && (
           <DownArrow onClick={() => handleScroll("down", "form-field-container")} active={direction} />
         )}
-        {values.map((field, keyIdx) => (
-          // fieldAddons is keyed by the field NAME a consumer's config speaks, never by the
-          // generated fieldId that keys everything else in this list. FormField's entry branch
-          // drops the value for a repeating group.
-          <FormField
-            key={field.fieldId}
-            fieldId={field.fieldId}
-            name={field.name}
-            type={field.type}
-            value={field.value}
-            isEntry={!!(addEntry && field.group && addEntry[field.group])}
-            entry={addEntry && addEntry[field.group || ""]}
-            entries={entryValues[field.groupName || ""]}
-            activeEntry={activeEntry[field.groupName || ""]}
-            className={className}
-            placeholder={field.placeholder}
-            hideLabels={hideLabels}
-            confirmRemoval={confirmRemoval}
-            populateLink={populateLink?.[field.name]}
-            dataList={dataList}
-            label={field.label}
-            addon={fieldAddons?.[field.name]}
-            // The same schema.required list the submit validates against, so the marker a reader
-            // sees before submitting and the check that runs on submit cannot disagree.
-            isRequired={Boolean(schema?.required?.includes(field.name))}
-            fieldWords={fieldWords}
-            formError={formErrors[field.fieldId]}
-            formMessage={formMessage[field.name]}
-            handleChange={(value: FormInitialValue, id?: string) => handleChange(field, value, id || field.fieldId)}
-            handleCheckbox={(e: OnchangeProps) => handleCheckbox(e, field, keyIdx)}
-            fieldHeading={fieldHeading}
-            canMultiply={field.canMultiply}
-            clearSelection={clearSelection}
-            disableForm={disableForm}
-            onMultiplyClick={() => handleMultiplyClick(field)}
-            onRemovalClick={handleRemovalClick}
-            setActiveEntry={(n) => setActiveEntry({ ...activeEntry, ...n })}
-            setConfirmRemovals={(confirm: boolean) => setConfirmRemovals(confirm)}
-          />
-        ))}
+        {values.map((field, keyIdx) => {
+          // The label and placeholder are read from the props on every render rather than from the
+          // field seeded on mount, so a language switch redraws them in place. A remount would do it
+          // too, and would throw away what was typed. A group's first field sits in this list under a
+          // name a top level field can share, so it is skipped here and FormField relabels its card.
+          const { label, placeholder } = field.groupName ? field : withCurrentCopy(field, { labels, placeholders });
+          return (
+            // fieldAddons is keyed by the field NAME a consumer's config speaks, never by the
+            // generated fieldId that keys everything else in this list. FormField's entry branch
+            // drops the value for a repeating group.
+            <FormField
+              key={field.fieldId}
+              fieldId={field.fieldId}
+              name={field.name}
+              type={field.type}
+              value={field.value}
+              isEntry={!!(addEntry && field.group && addEntry[field.group])}
+              entry={addEntry && addEntry[field.group || ""]}
+              entries={entryValues[field.groupName || ""]}
+              activeEntry={activeEntry[field.groupName || ""]}
+              className={className}
+              placeholder={placeholder}
+              hideLabels={hideLabels}
+              confirmRemoval={confirmRemoval}
+              populateLink={populateLink?.[field.name]}
+              dataList={dataList}
+              label={label}
+              addon={fieldAddons?.[field.name]}
+              // The same schema.required list the submit validates against, so the marker a reader
+              // sees before submitting and the check that runs on submit cannot disagree.
+              isRequired={Boolean(schema?.required?.includes(field.name))}
+              fieldWords={fieldWords}
+              formError={formErrors[field.fieldId]}
+              formMessage={formMessage[field.name]}
+              handleChange={(value: FormInitialValue, id?: string) => handleChange(field, value, id || field.fieldId)}
+              handleCheckbox={(e: OnchangeProps) => handleCheckbox(e, field, keyIdx)}
+              fieldHeading={fieldHeading}
+              canMultiply={field.canMultiply}
+              clearSelection={clearSelection}
+              disableForm={disableForm}
+              onMultiplyClick={() => handleMultiplyClick(field)}
+              onRemovalClick={handleRemovalClick}
+              setActiveEntry={(n) => setActiveEntry({ ...activeEntry, ...n })}
+              setConfirmRemovals={(confirm: boolean) => setConfirmRemovals(confirm)}
+            />
+          );
+        })}
       </div>
       {onCancel || onViewPreview ? (
         <div className="buttons-container">
