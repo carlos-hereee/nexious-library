@@ -44,6 +44,16 @@
   text-align: left;
 }
 
+// A table has one caption, so a subtitle is a second line inside it (HoursOfOperation's
+// header.subtitle). It must be a block to sit under the title, and quieter so the title leads.
+.nxs-table-caption-subtitle {
+  display: block;
+  margin-top: var(--space-extra-small);
+  font-size: var(--type-body-size);
+  font-weight: var(--font-normal);
+  color: var(--text-secondary);
+}
+
 // ── Rules, not a grid ──
 // The reset draws every cell boxed on all four sides, which reads as a spreadsheet: a full grid,
 // the header fill and the zebra stripe all compete to say "this is a row". nxs-table keeps the

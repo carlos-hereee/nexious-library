@@ -2,9 +2,9 @@ import TableColumn from "@nxs-molecules/table/TableColumn";
 import { columnCellClass } from "@nxs-utils/helpers/tableCell";
 import type { TableColumn as TableColumnDef, TableHeaderColumnsProps, TableHeaderProps } from "custom-props";
 
-// The columns API is the Table's; the data API is the 4.x shape HoursOfOperation still renders,
-// kept byte for byte so its markup does not move (2026-11 item 337 compatibility rule).
-// The 4.x English default, kept so HoursOfOperation renders what it always did; overridable
+// The columns API is the Table's. The data API is the 4.x shape, kept byte for byte because it is
+// a public export whose removal is a major; it has no internal caller (2026-12 item 487).
+// The 4.x English default, kept so a 4.x consumer renders what it always did; overridable
 // through `missingDataMessage` so a localized caller is not stuck with it.
 const DEFAULT_MISSING_DATA_MESSAGE = "No header data available";
 
@@ -39,7 +39,7 @@ const HeaderCell = ({ column, onSort }: HeaderCellProps) => {
  * Component: TableHeader
  *
  * The thead of a Table: one th scope="col" per column. Given `data` instead of `columns` it
- * renders the 4.x header HoursOfOperation uses, unchanged.
+ * renders the 4.x header, unchanged, for consumers of the public export.
  */
 const TableHeader = (props: TableHeaderProps) => {
   if (isColumnsProps(props)) {

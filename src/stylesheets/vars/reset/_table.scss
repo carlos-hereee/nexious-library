@@ -7,8 +7,8 @@ table {
 }
 
 // -- Scroll container --
-// The box Table.tsx wraps every table in, and the box HoursOfOperation has always wrapped its
-// own table in. Two jobs, and the second one is the reason this rule reads oddly.
+// The 4.x scroll box a consumer wraps a reset styled table in (the library Table draws its own,
+// nxs-table-scroll). Two jobs, and the second one is the reason this rule reads oddly.
 //
 // ① A table is the one element that cannot be made to fit: it sizes to its widest row, so a
 // wide one widens whatever holds it. In a CSS grid that is silently fatal, because a grid item
@@ -28,8 +28,7 @@ table {
 // shorthand is not what the no sideways scroll stylelint rule reads, so it needs no disable line.
 // A library Table that opts into stacking turns into labelled cards before its own box can scroll
 // sideways (_nxs-table.scss, the nxs-table container query).
-.table-scroll,
-.hours-of-operation-wrapper {
+.table-scroll {
   width: 100%;
   overflow: auto;
   max-height: 100vh;
@@ -143,18 +142,6 @@ tfoot {
   font-weight: var(--font-bold);
 }
 
-// HoursOfOperation's footer note: a caption cannot sit in a tfoot, so it is a spanning cell.
-.table-footer-caption {
-  text-align: center;
-}
-
-// HoursOfOperation's one caption holds its title and subtitle as two lines, so each line needs
-// to be a block for its margin to apply.
-.table-caption-stack > .table-title,
-.table-caption-stack > .table-subtitle {
-  display: block;
-}
-
 .table-title {
   font-size: var(--type-card-title-size);
   font-weight: var(--font-bold);
@@ -174,11 +161,6 @@ tfoot {
   color: var(--text-secondary);
   margin-top: var(--space-small);
 }
-
-// `.hours-of-operation-wrapper, .hours-of-operation { width: 100% }` used to sit here and is
-// gone: the wrapper now takes its width from the scroll-container rule above and the table from
-// the `table` rule at the top, both to the same 100%. Three rules setting one value is how they
-// drift apart.
 
 // The small-screen values now sit in the base rules above, so this block holds what the wide
 // layout gets: the roomier cell and the larger type scale.

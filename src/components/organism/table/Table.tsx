@@ -13,12 +13,13 @@ import type { TableProps } from "custom-props";
  * Component: Table
  *
  * Renders a labelled scroll region holding one table: one caption (visible or screen reader
- * only), a header row of th scope="col" with aria-sort on sortable columns, a body of the rows'
- * node cells (or the caller's emptyState across every column) and an optional footer.
+ * only), a header row of th scope="col" with aria-sort on sortable columns (left out when
+ * hasHeaderRow is false), a body of the rows' node cells (or the caller's emptyState across
+ * every column) and an optional footer.
  */
 const Table = (props: TableProps) => {
   const { columns, rows, caption, isCaptionVisible = true, isDense, emptyState, footer, onSort } = props;
-  const { isStackedOnMobile, className } = props;
+  const { isStackedOnMobile, hasHeaderRow = true, className } = props;
   const captionId = `${useId()}-caption`;
   const tableClass = [
     "nxs-table",
@@ -40,7 +41,7 @@ const Table = (props: TableProps) => {
         <caption id={captionId} className={isCaptionVisible ? "nxs-table-caption" : "nxs-table-caption sr-only"}>
           {caption}
         </caption>
-        <TableHeader columns={columns} onSort={onSort} />
+        {hasHeaderRow ? <TableHeader columns={columns} onSort={onSort} /> : null}
         <TableBody columns={columns} rows={rows} emptyState={emptyState} />
         {footer ? <TableFooter>{footer}</TableFooter> : null}
       </table>

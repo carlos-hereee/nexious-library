@@ -54,6 +54,11 @@ export interface TableProps {
   onSort?: (key: string) => void;
   // Restacks each row into a labelled card on a phone, the client's Orders table behavior.
   isStackedOnMobile?: boolean;
+  // Renders the column header row. Defaults to true. Pass false only for a label and value table
+  // whose first column is a row header that names each row (th scope="row"), so a header row
+  // would add nothing (WCAG technique H63). Never with onSort or isStackedOnMobile: sorting needs
+  // the header buttons and the stacked layout labels its cells from the headers.
+  hasHeaderRow?: boolean;
   className?: string;
 }
 
@@ -62,7 +67,10 @@ export interface TableHeaderColumnsProps {
   columns: TableColumn[];
   onSort?: (key: string) => void;
 }
-/** The 4.x data API of TableHeader, kept for HoursOfOperation. */
+/**
+ * The 4.x data API of TableHeader. It has no internal caller since 2026-12 item 487 and is kept
+ * only because it is a public export, whose removal is a major.
+ */
 export interface TableHeaderLegacyProps {
   data?: PEventDay[];
   // Threaded through so a numeric column's HEADER right-aligns with the figures beneath it.

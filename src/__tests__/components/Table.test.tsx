@@ -10,8 +10,9 @@ import { Table as RootTable, TableBody as RootTableBody } from "../../main";
 
 // ── Table (2026-11 item 337 Session 3) ──
 // The columns and rows table: node cells, one caption, th scope, aria-sort, a labelled scroll
-// region, density, the caller's empty state, and no copy of its own. HoursOfOperation still
-// renders TableHeader's 4.x data API, pinned at the end.
+// region, density, the caller's empty state, and no copy of its own. TableHeader's 4.x data API
+// is pinned at the end because it is a public export whose removal is a major (2026-12 item 487);
+// HoursOfOperation renders through Table and is pinned in its own block.
 
 expect.extend(toHaveNoViolations);
 
@@ -36,7 +37,10 @@ const rows: TableRowData[] = [
       actions: <button type="button">Refund 1041</button>,
     },
   },
-  { id: "1042", cells: { order: "1042", status: <span className="badge">Open</span>, total: "8.50", placed: "Nov 12" } },
+  {
+    id: "1042",
+    cells: { order: "1042", status: <span className="badge">Open</span>, total: "8.50", placed: "Nov 12" },
+  },
 ];
 
 describe("Table", () => {
@@ -216,31 +220,118 @@ describe("Table parts", () => {
     rerender(<TableHeader data={undefined} missingDataMessage="Sin datos de encabezado" />);
     expect(screen.getByText("Sin datos de encabezado")).toHaveClass("error-message");
   });
+});
 
-  it("HoursOfOperation still renders its 4.x table", () => {
-    const { container } = render(
-      <HoursOfOperation
-        data={{ days: [{ uid: "mon", value: "monday", details: "9 to 5" }], header: { title: "Hours" }, footer: { data: "Closed on holidays" } }}
-      />
-    );
-    expect(container.querySelector("table")).toHaveClass("table", "hours-of-operation");
-    expect(container.querySelector("thead th")).toHaveClass("cell-header");
-    expect(screen.getByText("9 to 5")).toHaveClass("table-cell", "cell-data");
+describe("Table without a header row", () => {
+  const labelColumns: TableColumn[] = [
+    { key: "label", header: "Label", isRowHeader: true },
+    { key: "value", header: "Value" },
+  ];
+  const labelRows: TableRowData[] = [{ id: "a", cells: { label: "Plan", value: "Studio" } }];
+
+  it("renders no thead when hasHeaderRow is false and keeps it by default", () => {
+    const { container, rerender } = render(<Table caption="Plan" columns={labelColumns} rows={labelRows} />);
+    expect(container.querySelector("thead")).not.toBeNull();
+
+    rerender(<Table caption="Plan" columns={labelColumns} rows={labelRows} hasHeaderRow={false} />);
+    expect(container.querySelector("thead")).toBeNull();
+    expect(screen.getByRole("rowheader", { name: "Plan" })).toHaveAttribute("scope", "row");
   });
 
-  it("HoursOfOperation draws one caption and keeps its footer note out of a caption", () => {
+  it("still spans the empty state across every column without a header row", () => {
+    render(<Table caption="Plan" columns={labelColumns} rows={[]} hasHeaderRow={false} emptyState="Nothing yet" />);
+    expect(screen.getByText("Nothing yet")).toHaveAttribute("colspan", "2");
+  });
+
+  it("has no violations without a header row", async () => {
+    const { container } = render(
+      <Table caption="Plan" columns={labelColumns} rows={labelRows} hasHeaderRow={false} isDense />
+    );
+    expect(await axe(container, AXE_OPTIONS)).toHaveNoViolations();
+  });
+});
+
+describe("HoursOfOperation", () => {
+  const WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+  const week = WEEK.map((value) => ({ uid: value, value, details: "9 to 5" }));
+  const header = { title: "Hours" };
+
+  it("renders the library Table, dense, with no header row", () => {
+    const { container } = render(<HoursOfOperation data={{ days: week, header, footer: { data: "" } }} />);
+    expect(container.querySelector("table")).toHaveClass("nxs-table", "nxs-table-dense");
+    expect(container.querySelector("table")).not.toHaveClass("table");
+    expect(container.querySelector(".hours-of-operation-wrapper")).toBeNull();
+    expect(container.querySelector("thead")).toBeNull();
+  });
+
+  it("renders one row per day, the capitalized day as its row header", () => {
+    const { container } = render(<HoursOfOperation data={{ days: week, header, footer: { data: "" } }} />);
+    const bodyRows = container.querySelectorAll("tbody tr");
+    expect(bodyRows).toHaveLength(7);
+    const firstDay = within(bodyRows[0] as HTMLElement).getByRole("rowheader");
+    expect(firstDay).toHaveTextContent("Monday");
+    expect(firstDay).toHaveAttribute("scope", "row");
+    expect(within(bodyRows[0] as HTMLElement).getByRole("cell")).toHaveTextContent("9 to 5");
+  });
+
+  it("renders a single day as a single row", () => {
+    const { container } = render(<HoursOfOperation data={{ days: [week[0]], header, footer: { data: "" } }} />);
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+  });
+
+  it("renders a day with no uid, keyed by its position", () => {
+    const { container } = render(
+      <HoursOfOperation data={{ days: [{ value: "friday", details: "10 to 2" }], header, footer: { data: "" } }} />
+    );
+    expect(screen.getByRole("rowheader")).toHaveTextContent("Friday");
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+  });
+
+  it("puts no data-label on any cell", () => {
+    const { container } = render(<HoursOfOperation data={{ days: week, header, footer: { data: "" } }} />);
+    expect(container.querySelectorAll("[data-label]")).toHaveLength(0);
+  });
+
+  it("names the region with the title and draws the subtitle inside the one caption", () => {
+    const { container } = render(
+      <HoursOfOperation
+        data={{ days: week, header: { title: "Hours", subtitle: "Eastern time" }, footer: { data: "" } }}
+      />
+    );
+    expect(container.querySelectorAll("caption")).toHaveLength(1);
+    const subtitle = container.querySelector("caption .nxs-table-caption-subtitle");
+    expect(subtitle).toHaveTextContent("Eastern time");
+    expect(screen.getByRole("region")).toHaveAccessibleName("Hours Eastern time");
+  });
+
+  it("renders the footer note as one cell spanning both columns, only when given", () => {
+    const { container, rerender } = render(
+      <HoursOfOperation data={{ days: week, header, footer: { data: "Closed on holidays" } }} />
+    );
+    const note = screen.getByText("Closed on holidays");
+    expect(note.tagName).toBe("TD");
+    expect(note).toHaveAttribute("colspan", "2");
+    expect(note.closest("tfoot")).not.toBeNull();
+
+    rerender(<HoursOfOperation data={{ days: week, header, footer: { data: "" } }} />);
+    expect(container.querySelector("tfoot")).toBeNull();
+  });
+
+  it("renders nothing without a title, since the library holds no caption of its own", () => {
+    const { container } = render(<HoursOfOperation data={{ days: week, header: {}, footer: { data: "" } }} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("has no violations with a subtitle and a footer note", async () => {
     const { container } = render(
       <HoursOfOperation
         data={{
-          days: [{ uid: "mon", value: "monday", details: "9 to 5" }],
+          days: week,
           header: { title: "Hours", subtitle: "Eastern time" },
           footer: { data: "Closed on holidays" },
         }}
       />
     );
-    expect(container.querySelectorAll("caption")).toHaveLength(1);
-    expect(container.querySelector("caption")).toHaveTextContent("HoursEastern time");
-    expect(container.querySelector("tfoot caption")).toBeNull();
-    expect(screen.getByText("Closed on holidays").tagName).toBe("TD");
+    expect(await axe(container, AXE_OPTIONS)).toHaveNoViolations();
   });
 });
