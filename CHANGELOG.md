@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### A password field's eye button takes the consumer's words (2026-12 item 84)
+
+#### Added
+
+- **`FormFieldWords.showPassword` and `.hidePassword`** (default "Show password" and "Hide password"),
+  and **`AuthFieldProp.showPasswordLabel` and `.hidePasswordLabel`** for a field used on its own. The
+  button draws only an eye, so this is the name a screen reader reads, and it was English in every
+  language. A consumer that passes neither renders what it rendered before.
+
 ### Form follows a language switch (2026-12 item 84)
 
 #### Fixed

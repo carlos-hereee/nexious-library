@@ -104,6 +104,10 @@ export type AuthFieldProp = {
   labels?: string;
   error?: string;
   formMessage?: string;
+  // Names the eye button while the password is hidden. Default "Show password".
+  showPasswordLabel?: string;
+  // Names the eye button while the password is shown. Default "Hide password".
+  hidePasswordLabel?: string;
   // Sets aria-required on the password input. Form sets it from schema.required (2026-11 item 326).
   isRequired?: boolean;
 };
@@ -214,6 +218,10 @@ export interface FormFieldWords {
   required?: string;
   /** Beside the file picker on a device with a mouse, saying an image can be dropped there. Default "or drop an image here". */
   dropHint?: string;
+  /** Names a password field's eye button while the password is hidden. Default "Show password". */
+  showPassword?: string;
+  /** Names a password field's eye button while the password is shown. Default "Hide password". */
+  hidePassword?: string;
 }
 // What FormProps.entriesRef points at. Groups are named by their `groupName` (sections), never by
 // the toggle field that opens them (hasSections). A card's position is its place in the group's

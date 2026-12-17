@@ -13,9 +13,14 @@ const PASSWORD_TOGGLE_CLASS = buildNxsButtonClass({
   className: "nxs-btn-icon btn-main btn-small highlight",
 });
 
+/**
+ * A password input with an eye button that shows or hides what was typed. The button has no visible
+ * text, so `showPasswordLabel` and `hidePasswordLabel` are its whole name for a screen reader.
+ */
 const AuthField = (props: AuthFieldProp) => {
   const { value, onChange, name, placeholder, formMessage, labels, error } = props;
   const { hideLabels, isDisabled, isRequired } = props;
+  const { showPasswordLabel = "Show password", hidePasswordLabel = "Hide password" } = props;
   const { seePassword, togglePassword } = useSeePassword();
 
   const placeholders = placeholder || initPlaceholders[name];
@@ -38,7 +43,7 @@ const AuthField = (props: AuthFieldProp) => {
           icon={{ icon: seePassword[name] ? "eyeSlash" : "eye" }}
           className={PASSWORD_TOGGLE_CLASS}
           onClick={() => togglePassword(name)}
-          aria-label={seePassword[name] ? "Hide password" : "Show password"}
+          aria-label={seePassword[name] ? hidePasswordLabel : showPasswordLabel}
         />
       </div>
     </>

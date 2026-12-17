@@ -1,8 +1,8 @@
 // FormProps.fieldWords (2026-11 item 410): the words Form's own controls draw reach the file picker and
-// the entry switcher, at the top level and inside a repeating group, and a form passing none keeps the
-// English ones.
+// the entry switcher, at the top level and inside a repeating group, and a password field's eye button
+// (2026-12 item 84), and a form passing none keeps the English ones.
 import "@testing-library/jest-dom";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { FormFieldWords, FormProps } from "nxs-form";
 import Form from "../../components/template/Form";
 
@@ -70,5 +70,38 @@ describe("Form fieldWords", () => {
     expect(screen.getByText("1 of 20")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Entry 1 of 1, empty" })).toBeInTheDocument();
     expect(screen.getByTitle("Add another")).toBeInTheDocument();
+  });
+});
+
+describe("Form fieldWords on a password field", () => {
+  const passwordForm = (fieldWords?: FormFieldWords) => (
+    <Form
+      initialValues={{ password: "hunter22" }}
+      labels={{ password: "Contraseña" }}
+      placeholders={{ password: "Contraseña" }}
+      fieldWords={fieldWords}
+      onSubmit={jest.fn()}
+    />
+  );
+
+  it("names the eye button in the consumer's words, hidden and shown", () => {
+    render(passwordForm({ showPassword: "Mostrar contraseña", hidePassword: "Ocultar contraseña" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar contraseña" }));
+    expect(screen.getByRole("button", { name: "Ocultar contraseña" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /password/i })).not.toBeInTheDocument();
+  });
+
+  it("follows a language switch while the password is shown", () => {
+    const { rerender } = render(passwordForm());
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    rerender(passwordForm({ hidePassword: "Ocultar contraseña" }));
+    expect(screen.getByRole("button", { name: "Ocultar contraseña" })).toBeInTheDocument();
+    expect(screen.getByDisplayValue("hunter22")).toHaveAttribute("type", "text");
+  });
+
+  it("keeps the English names when none are passed", () => {
+    render(passwordForm({ required: "obligatorio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByRole("button", { name: "Hide password" })).toBeInTheDocument();
   });
 });

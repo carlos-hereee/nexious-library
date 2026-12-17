@@ -13,7 +13,7 @@ import { buildFieldShellProps, fieldRegistry, renderDefaultField } from "./field
  * component instead of nine.
  */
 const Field: React.FC<FormFieldProps> = (props) => {
-  const { type, name, value, handleChange, placeholder, formError, disableForm, isRequired } = props;
+  const { type, name, value, handleChange, placeholder, formError, disableForm, isRequired, fieldWords } = props;
 
   // Auth fields dispatch on the field NAME, not its type, so this stays a pre-check ahead of the
   // registry. Folding it into the type map would route a password field by its type and silently
@@ -30,6 +30,8 @@ const Field: React.FC<FormFieldProps> = (props) => {
           error={formError}
           isDisabled={disableForm}
           isRequired={isRequired}
+          showPasswordLabel={fieldWords?.showPassword}
+          hidePasswordLabel={fieldWords?.hidePassword}
         />
       </FieldShell>
     );
