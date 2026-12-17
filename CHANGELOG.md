@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### The footer's opening hours render through Table (2026-12 item 487)
+
+A visual change to the Footer's hours block and one new optional `Table` prop.
+
+#### Added
+
+- **`Table.hasHeaderRow`** (default `true`, so every existing table is unchanged). Pass `false`
+  for a label and value table whose first column is a row header that labels each row; the table
+  then draws no column header row. Not for a sortable (`onSort`) or stacked (`isStackedOnMobile`)
+  table, which read the header row.
+- **`nxs-table-caption-subtitle`**, a second caption line under a `Table` title, smaller and in
+  the secondary text color.
+
+#### Changed
+
+- **The Footer's hours are a dense `nxs-table`, one row per day.** The day is the row header that
+  labels its hours, there is no column header row, the optional subtitle sits under the title, and
+  a footer note spans both columns. Days were columns before, so seven of them no longer need a
+  sideways scroll on a phone.
+- **No hours table renders without `hoursOfOperation.header.title`.** The caption names the
+  table's scroll region and the library holds no words of its own to put there.
+
+#### Removed
+
+- **The 4.x hours markup and its classes:** `table hours-of-operation`,
+  `hours-of-operation-wrapper`, `table-footer-caption` and `table-caption-stack`. A consumer that
+  styled them styles `nxs-table` instead. `TableHeader`'s 4.x `data` API stays exported.
+
 ### A password field's eye button takes the consumer's words (2026-12 item 84)
 
 #### Added

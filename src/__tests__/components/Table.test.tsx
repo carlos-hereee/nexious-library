@@ -202,7 +202,7 @@ describe("Table parts", () => {
     expect(screen.getByText("Sum").closest("tfoot")).toHaveAttribute("class", "nxs-table-footer totals");
   });
 
-  it("TableHeader keeps the 4.x data markup HoursOfOperation renders", () => {
+  it("TableHeader keeps the 4.x data markup for consumers of its public data API", () => {
     const { container } = render(
       <table>
         <TableHeader data={[{ uid: "mon", value: "monday" }]} numericColumns={[0]} />
