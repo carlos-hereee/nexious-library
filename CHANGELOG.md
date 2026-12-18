@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Table corners (2026-12 item 490)
+
+#### Changed
+
+- **`.nxs-table-scroll` clips to `--radius-medium`** (0.5rem). The scroll region's existing
+  `overflow: auto` clips the header fill and the last row to the curve, with no outer frame. On a
+  table with a visible caption the top corners fall beside the caption, so the header band stays
+  square there; a table that hides its caption (`isCaptionVisible={false}`) rounds its header band.
+  No prop, markup or copy change.
+
 ### The footer's opening hours render through Table (2026-12 item 487)
 
 A visual change to the Footer's hours block and one new optional `Table` prop.

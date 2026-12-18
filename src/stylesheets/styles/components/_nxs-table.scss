@@ -20,11 +20,19 @@
 // turns into cards whenever ITS box is narrow (a side panel on a desktop as well as a phone) and
 // never reaches this box's sideways scroll. Named, so the query cannot match a consumer's own
 // container such as the client's page-variant.
+//
+// The rounded corners (2026-12 item 490) sit on this box, not on the table: a table with
+// border-collapse: collapse ignores its own border-radius, and the existing overflow: auto already
+// clips the header fill and the last row to the curve, so no frame or extra property is needed. A
+// table with a visible caption draws the caption first, so its top corners fall beside the caption
+// and its header band stays square there. The client's Form Fill projects sheet rounds its corner
+// cells to the same token (madlibs-interpolator.css), a hand kept pair.
 .nxs-table-scroll {
   width: 100%;
   min-width: 0;
   max-height: 100vh;
   overflow: auto;
+  border-radius: var(--radius-medium);
   container: nxs-table / inline-size;
   @include mixins.focus-ring;
 }
