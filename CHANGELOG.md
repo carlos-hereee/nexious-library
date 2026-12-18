@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.5.0-next.4] - 2026-12-18
+
 ### Dark focus ring (2026-12 item 488)
 
 #### Fixed
@@ -396,7 +398,7 @@ renamed.
 
 - **Headlines are whole sentences** that name the prop and, where it matters, the value:
   `<Header> is missing the required prop menu`, `<IconButton> icon.icon "chek" is not a
-  registered icon key`. A test of yours that pins the old wording needs updating.
+registered icon key`. A test of yours that pins the old wording needs updating.
 - **The console prints each mistake once per page load,** however many instances repeat it, as
   one `console.warn` (headline, received, expected, shape, docs link) followed by a collapsed
   "How <Component> works" group with the example and common causes.
