@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Dark focus ring (2026-12 item 488)
+
+#### Fixed
+
+- **Focus rings in dark and Arcane scopes below the root took the light indigo.** `--focus-ring` is
+  declared on `:root` from `--focus-ring-color`, and a custom property resolves its `var()` where
+  it is declared, so a `.dark-mode` or `.arcane-mode` subtree kept the light ring. Both blocks in
+  `_control.scss` now declare `--focus-ring` again, and the dark block of `_tokens.scss` declares
+  `--text-success-color` again for the same reason. A token parity test now fails on any alias a
+  theme block leaves at its light value.
+
 ### Table corners (2026-12 item 490)
 
 #### Changed

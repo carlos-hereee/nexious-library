@@ -115,15 +115,15 @@ const isColorLiteral = (value: string): boolean =>
 
 const kebabToCamel = (name: string): string => name.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
 
-/** The custom properties the dark block itself declares, before any layering with :root. */
-const darkBlockDeclarations = (): TokenMap => {
+/** The custom properties the blocks whose selector matches declare themselves, before any layering. */
+const blockDeclarations = (selectorPattern: RegExp): TokenMap => {
   const declared: TokenMap = {};
   const blockPattern = /([^{}]+)\{([^{}]*)\}/g;
   const declarationPattern = /(--[\w-]+)\s*:\s*([^;]+);/g;
   TOKEN_FILES.forEach((file) => {
     const source = stripComments(readFileSync(resolve(VARS_DIRECTORY, file), "utf8"));
     for (let block = blockPattern.exec(source); block !== null; block = blockPattern.exec(source)) {
-      if (DARK_SELECTOR.test(block[1].trim())) {
+      if (selectorPattern.test(block[1].trim())) {
         declarationPattern.lastIndex = 0;
         for (let decl = declarationPattern.exec(block[2]); decl !== null; decl = declarationPattern.exec(block[2])) {
           declared[decl[1]] = decl[2].trim();
@@ -133,6 +133,11 @@ const darkBlockDeclarations = (): TokenMap => {
   });
   return declared;
 };
+
+/** The custom properties the dark block itself declares, before any layering with :root. */
+const darkBlockDeclarations = (): TokenMap => blockDeclarations(DARK_SELECTOR);
+
+const ARCANE_SELECTOR_PATTERN = /^\.arcane-mode$/;
 
 // The aliases that point at the brand, which flips on dark (2026-12 item 469), so the dark block
 // has to declare each of them again (see darkBlockDeclarations).
@@ -147,6 +152,24 @@ const DARK_REDECLARED_ALIASES = [
 
 const themes = readThemeMaps();
 const resolved = (theme: ThemeName, name: string): string => resolveValue(themes[theme], themes[theme][name]);
+
+/**
+ * The :root tokens a theme layer leaves frozen: a token the layer does not declare itself whose value
+ * reaches, through any chain of var() references, a token the layer does declare. A custom property
+ * resolves var() where it is declared, so such a token keeps its light value inside the layer.
+ * Twin of the client's src/test/styles/libraryTokenParity.test.ts frozen alias check (2026-12 item
+ * 488 D5): an edit to this rule edits that copy too.
+ */
+const frozenAliases = (light: TokenMap, layer: TokenMap): string[] => {
+  const reaches = (name: string, seen: Set<string>): boolean => {
+    if (seen.has(name)) return false;
+    seen.add(name);
+    const references = Array.from((light[name] ?? "").matchAll(/var\(\s*(--[\w-]+)\s*\)/g), (match) => match[1]);
+    return references.some((reference) => reference in layer || reaches(reference, seen));
+  };
+  return Object.keys(light).filter((name) => !(name in layer) && reaches(name, new Set()));
+};
+
 
 // ── The classification ───────────────────────────────────────────────────────────
 // Each SCSS token lands in exactly one TS group by name, colors by value. The --text-* names left
@@ -263,6 +286,13 @@ describe("token parsing", () => {
     // keeps the light brand on a dark page. The cascade maps above resolve var() late, so they would
     // report the dark value either way; only reading the dark block's own declarations catches it.
     expect(Object.keys(darkBlockDeclarations())).toEqual(expect.arrayContaining(DARK_REDECLARED_ALIASES));
+  });
+
+  it("leaves no alias frozen at its light value in the dark layer or the dark plus Arcane layer", () => {
+    const dark = darkBlockDeclarations();
+    const darkAndArcane = { ...dark, ...blockDeclarations(ARCANE_SELECTOR_PATTERN) };
+    expect(frozenAliases(themes.light, dark)).toEqual([]);
+    expect(frozenAliases(themes.light, darkAndArcane)).toEqual([]);
   });
 
   it("declares no token in a theme block that :root does not define", () => {

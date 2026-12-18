@@ -491,6 +491,9 @@
   --color-border: var(--border);
   --color-success: var(--success-text);
   --color-danger: var(--danger-text);
+  // --success-text flips above, and an alias declared only on :root would keep the light green
+  // (2026-12 item 488, D5).
+  --text-success-color: var(--success-text);
 }
 
 // ── Arcane theme ────────────────────────────────────────────────────────────────

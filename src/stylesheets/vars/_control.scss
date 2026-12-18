@@ -54,6 +54,8 @@
   // treatment; these tokens promote it to the standard, and the focus-ring mixin in
   // vars/mixin applies it. --focus-ring is a shorthand for the `outline` shorthand, so a
   // rule reads `outline: var(--focus-ring)` and cannot get the width and style out of sync.
+  // A custom property resolves its var() where it is declared, so every theme block that changes
+  // --focus-ring-color declares --focus-ring again (2026-12 item 488).
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --focus-ring-color: var(--main-brand-color);
@@ -76,6 +78,9 @@
 .dark-mode,
 [data-theme="dark"] {
   --focus-ring-color: var(--main-brand-color-accent);
+  // Declared again here because the :root --focus-ring resolved its color on :root, so below this
+  // scope it kept the light indigo (2026-12 item 488); this copy picks up the dark ring color.
+  --focus-ring: var(--focus-ring-width) solid var(--focus-ring-color);
   // The dark violet brand (#a78bfa) as the halo. A lift on charcoal needs more alpha than a wash
   // on white to read as the same step.
   --focus-ring-wash: rgba(167, 139, 250, 0.35);
@@ -87,5 +92,7 @@
 // ring would stay indigo accent on a violet theme.
 .arcane-mode {
   --focus-ring-color: var(--arcane-accent-strong);
+  // The same frozen alias as in the dark block above: redeclared so the ring reads Arcane's color.
+  --focus-ring: var(--focus-ring-width) solid var(--focus-ring-color);
   --focus-ring-wash: rgba(196, 181, 253, 0.35);
 }
