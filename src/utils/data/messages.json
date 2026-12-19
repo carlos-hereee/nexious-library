@@ -1,6 +1,8 @@
 {
-  "missingProps": "is missing a required prop — check that all required props are passed",
-  "iconNotFound": "could not find the requested icon — verify the icon name matches the library's icon list",
-  "missingAsset": "is missing a required image or asset — check that the hero/url prop is provided",
-  "missingInitialValues": "is missing initialValues — the Form component requires an initialValues object"
+  "missingProps": "is missing the required prop {prop}",
+  "iconNotFound": "{prop} {value} is not a registered icon key",
+  "missingAsset": "{prop} has no image asset to render",
+  "missingInitialValues": "is missing initialValues, so it has no fields to build",
+  "wrongPropType": "{prop} has the wrong type: received {value}",
+  "emptyCollection": "{prop} is an empty list, and it needs at least one item"
 }
