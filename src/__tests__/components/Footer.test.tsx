@@ -82,3 +82,48 @@ describe("Footer with credit", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+// 2026-12 item 195: a tenant app with zero social links printed the socials heading over nothing,
+// because any truthy media drew the block. The heading and the block now need at least one link.
+describe("Footer socials", () => {
+  const LABEL = "Follow us on our socials";
+  const hours = { header: { title: "Hours" }, days: [{ value: "monday", details: "9 to 5" }], footer: { data: "" } };
+  const oneLink = { title: LABEL, medias: [{ uid: "instagram", name: "instagram", url: "https://instagram.com/acme" }] };
+
+  const expectChromeStillRenders = () => {
+    expect(screen.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();
+    expect(screen.getByText(`Acme © ${YEAR}`)).toBeInTheDocument();
+  };
+
+  it("draws the heading and the socials when there is one link", () => {
+    const { container } = render(<Footer appName="Acme" links={links} media={oneLink} />);
+    expect(screen.getByText(LABEL)).toBeInTheDocument();
+    expect(container.querySelector(".socials")).not.toBeNull();
+  });
+
+  it("draws neither the heading nor the socials for an empty list", () => {
+    const { container } = render(<Footer appName="Acme" links={links} media={{ title: LABEL, medias: [] }} />);
+    expect(screen.queryByText(LABEL)).toBeNull();
+    expect(container.querySelector(".socials")).toBeNull();
+    expectChromeStillRenders();
+  });
+
+  it("draws no socials when media is undefined", () => {
+    const { container } = render(<Footer appName="Acme" links={links} />);
+    expect(container.querySelector(".socials")).toBeNull();
+    expectChromeStillRenders();
+  });
+
+  it("draws no socials when media has no list at all", () => {
+    const { container } = render(<Footer appName="Acme" links={links} media={{ title: LABEL }} />);
+    expect(screen.queryByText(LABEL)).toBeNull();
+    expect(container.querySelector(".socials")).toBeNull();
+    expectChromeStillRenders();
+  });
+
+  it("keeps the hours block when the socials are skipped", () => {
+    const { container } = render(<Footer appName="Acme" media={{ title: LABEL, medias: [] }} hoursOfOperation={hours} />);
+    expect(screen.getByText("9 to 5")).toBeInTheDocument();
+    expect(container.querySelector(".socials")).toBeNull();
+  });
+});

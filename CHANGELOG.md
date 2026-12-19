@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Footer socials need a link (2026-12 item 195)
+
+#### Fixed
+
+- **Footer no longer draws its socials block, or the heading above it, when it has no links.**
+  Any truthy `media` drew the block, so an app with zero social links printed its socials heading
+  over nothing. The block now renders only when `media.medias` holds at least one entry. No prop
+  changed; the hours, links, credit and copyright rows are untouched.
+
 ## [5.5.0-next.4] - 2026-12-18
 
 ### Dark focus ring (2026-12 item 488)

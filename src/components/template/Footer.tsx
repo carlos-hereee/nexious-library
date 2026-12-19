@@ -20,11 +20,14 @@ const Footer: React.FC<FooterProps> = ({ appName, media, hero, title, hoursOfOpe
   // useId adds nothing to the DOM, so calling it on every render keeps the no credit markup unchanged
   // while giving two footers on one page distinct label ids.
   const creditLabelId = `footer-credit-${useId()}`;
+  // A media block with no links would print its heading over nothing (2026-12 item 195), so the
+  // socials render only when there is at least one link to show.
+  const socialLinks = media?.medias ?? [];
 
   return (
     <footer className={className || "footer"}>
       <div className="footer-content-wrapper">
-        {media && <Socials medias={media.medias || []} label={media.title} hero={hero} className="socials" />}
+        {media && socialLinks.length > 0 && <Socials medias={socialLinks} label={media.title} hero={hero} className="socials" />}
 
         {hoursOfOperation && <HoursOfOperation data={hoursOfOperation} />}
       </div>
